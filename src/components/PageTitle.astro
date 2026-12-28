@@ -1,0 +1,25 @@
+---
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+import { Badge } from '@astrojs/starlight/components';
+
+const { status, source } = Astro.locals.starlightRoute.entry.data;
+const isSourceUrl = typeof source === 'string' && /^https?:\/\//i.test(source);
+---
+
+<Default />
+{(status || source) && (
+  <div class="doc-meta">
+    {status === 'Verified' && <Badge text="Verified" variant="success" />}
+    {status === 'AI-draft' && <Badge text="AI-draft" variant="caution" />}
+    {source && (
+      <span class="doc-meta-source">
+        Источник:{' '}
+        {isSourceUrl ? (
+          <a href={source} target="_blank" rel="noopener noreferrer">{source}</a>
+        ) : (
+          source
+        )}
+      </span>
+    )}
+  </div>
+)}

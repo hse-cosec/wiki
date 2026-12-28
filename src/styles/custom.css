@@ -1,0 +1,65 @@
+/* Обёртка для диаграмм Mermaid */
+.mermaid-wrapper {
+  margin-block: 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 0.5rem;
+  background-color: var(--sl-color-bg-nav);
+  overflow-x: auto;
+}
+
+.mermaid-wrapper pre.mermaid {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: flex;
+  justify-content: center;
+}
+
+/* Горизонтальная прокрутка для длинных блочных формул KaTeX на узких экранах */
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.25rem;
+}
+
+/* Аккуратный вид спойлеров <details> для доказательств и решений */
+.sl-markdown-content details {
+  margin-block: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 0.5rem;
+  background-color: var(--sl-color-bg-nav);
+}
+
+.sl-markdown-content details summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--sl-color-white);
+}
+
+.sl-markdown-content details[open] summary {
+  margin-bottom: 0.75rem;
+}
+
+/* Метаданные конспекта (status и source) под заголовком страницы */
+.doc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 0.75rem;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-gray-2);
+}
+
+.doc-meta-source {
+  word-break: break-word;
+}
+
+.doc-meta-source a {
+  color: var(--sl-color-text-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}

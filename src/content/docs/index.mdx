@@ -1,0 +1,40 @@
+---
+title: Учебная вики
+description: Публичная база конспектов, лекций и практик по предметам за 5 лет обучения.
+template: splash
+hero:
+  title: Учебная вики
+  tagline: Общая база конспектов, лекций и практик по предметам за все годы обучения. Редактируйте любую страницу прямо в браузере на GitHub.
+  actions:
+    - text: Открыть демо-курс
+      link: ./subjects/demo-course/
+      icon: right-arrow
+      variant: primary
+    - text: Как внести правку
+      link: https://github.com/hse-cosec/wiki/blob/main/CONTRIBUTING.md
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+## Предметы
+
+<CardGrid>
+  <Card title="Демо-курс: Математический анализ" icon="open-book">
+    Пример оформления курса: структура папок, лекции в обычном Markdown, формулы LaTeX, спойлеры с доказательствами и схемы Mermaid.
+
+    [Перейти к курсу →](./subjects/demo-course/)
+  </Card>
+  <Card title="Алгоритмы и структуры данных" icon="rocket">
+    Второй демо-предмет для примера каталога. Добавьте новые папки в `src/content/docs/subjects/`, и они автоматически появятся в боковом меню.
+
+    [Перейти к курсу →](./subjects/demo-algorithms/)
+  </Card>
+</CardGrid>
+
+## О проекте
+
+- **Чистый Markdown (`.md`)** — все лекции и практики пишутся без сложной разметки и не ломают сборку случайным символом.
+- **Автоматическое меню и поиск** — новые предметы и файлы появляются в боковом меню и полнотекстовом поиске Pagefind сами.
+- **Правки в два клика** — внизу каждой статьи есть кнопка «Редактировать страницу» с переходом на GitHub.
