@@ -58,8 +58,13 @@
   word-break: break-word;
 }
 
-.doc-meta-source a {
+.doc-meta-source a,
+.doc-meta-links a {
   color: var(--sl-color-text-accent);
   text-decoration: underline;
   text-underline-offset: 0.15em;
+}
+
+.doc-meta-links {
+  margin-left: auto;
 }

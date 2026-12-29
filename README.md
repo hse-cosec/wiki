@@ -26,8 +26,28 @@
 ```bash
 pnpm install
 pnpm dev      # локальный сервер разработки
+pnpm check    # проверка правил контента (.md, ссылки, разметка)
 pnpm build    # сборка продакшн-версии в ./dist
 pnpm preview  # предпросмотр собранного сайта
 ```
+
+## База знаний для AI-агентов
+
+Опубликованный сайт автоматически отдаёт чистые машиночитаемые файлы (генерируются на этапе `pnpm build`, без серверов):
+
+- `https://hse-cosec.github.io/wiki/llms.txt` — индекс всей вики по стандарту [llms.txt](https://llmstxt.org/) (предметы, лекции, статусы `AI-draft`/`Verified`, ссылки на `.md`).
+- `https://hse-cosec.github.io/wiki/llms-full.txt` — полный Markdown-дамп всей вики одним файлом.
+- `https://hse-cosec.github.io/wiki/subjects/<slug>/llms-full.txt` — полный конспект одного конкретного предмета одним файлом (удобно передавать агенту контекст только нужного курса).
+- `https://hse-cosec.github.io/wiki/subjects/<...>.md` — любая страница в чистом Markdown (ссылка также доступна в шапке каждой статьи и в `<link rel="alternate" type="text/markdown">`).
+- `https://hse-cosec.github.io/wiki/index.json` — структурированный JSON-каталог всех предметов и лекций для скриптов и MCP-инструментов.
+
+## Работа через AI-агентов
+
+Репозиторий подготовлен для работы с кодинговыми агентами (Antigravity, Claude Code, Codex, Cursor, OpenCode и др.):
+
+- [AGENTS.md](./AGENTS.md) (и указатель [CLAUDE.md](./CLAUDE.md)) — правила репозитория, структура папок, требования к `.md`, статусу `AI-draft` и относительным ссылкам.
+- [.agents/skills/add-lecture/SKILL.md](./.agents/skills/add-lecture/SKILL.md) — пошаговый навык превращения исходников (PDF, слайдов, расшифровок) в конспект.
+- `templates/` — эталонные шаблоны курса и лекции.
+- `pnpm check` + GitHub Actions CI — автоматическая проверка Pull Request на соответствие правилам и чистую сборку.
 
 Инструкция для студентов по редактированию и добавлению конспектов через браузер находится в [CONTRIBUTING.md](./CONTRIBUTING.md).
