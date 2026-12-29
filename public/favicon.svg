@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <radialGradient id="plumGrad" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#c084fc" />
+      <stop offset="45%" stop-color="#7e22ce" />
+      <stop offset="100%" stop-color="#3b0764" />
+    </radialGradient>
+    <linearGradient id="leafGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4ade80" />
+      <stop offset="100%" stop-color="#15803d" />
+    </linearGradient>
+  </defs>
+  <path d="M32 16C20 16 12 26 12 39C12 51 21 59 32 59C43 59 52 51 52 39C52 26 44 16 32 16Z" fill="url(#plumGrad)" />
+  <path d="M32 17C28 24 27 38 31 58" stroke="#2e1065" stroke-opacity="0.38" stroke-width="2.4" stroke-linecap="round" />
+  <ellipse cx="23" cy="31" rx="4.2" ry="8.5" transform="rotate(-18 23 31)" fill="#ffffff" fill-opacity="0.22" />
+  <path d="M32 18C32 12 34 8 38 5" stroke="#78350f" stroke-width="3.2" stroke-linecap="round" />
+  <path d="M35 12C41 6 50 7 53 12C47 16 39 17 35 12Z" fill="url(#leafGrad)" />
+</svg>

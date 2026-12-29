@@ -1,10 +1,299 @@
-/* Обёртка для диаграмм Mermaid */
-.mermaid-wrapper {
+/* ==========================================================================
+   HSE COSEC Wiki — Editorial Handbook Design System
+   Вдохновлено эстетикой Яндекс Хэндбуков + акцентная палитра «Слива»
+   ========================================================================== */
+
+:root {
+  --sl-font: 'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --sl-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --sl-content-width: 50rem;
+  --sl-sidebar-width: 18.5rem;
+  --sl-nav-height: 3.75rem;
+  --sl-line-height: 1.72;
+  --sl-line-height-headings: 1.24;
+
+  --sl-text-body: 1.03125rem;
+  --sl-text-h1: clamp(1.85rem, 1.5rem + 1.4vw, 2.45rem);
+  --sl-text-h2: clamp(1.38rem, 1.2rem + 0.7vw, 1.72rem);
+  --sl-text-h3: 1.2rem;
+}
+
+/* Тёмная тема: спокойный сливово-графитовый фон, мягкий контраст для ночной подготовки */
+:root[data-theme='dark'] {
+  --sl-color-accent-low: #271a42;
+  --sl-color-accent: #9333ea;
+  --sl-color-accent-high: #d8b4fe;
+
+  --sl-color-white: #f4f4f8;
+  --sl-color-gray-1: #e2e3ec;
+  --sl-color-gray-2: #b9bccd;
+  --sl-color-gray-3: #8c90a6;
+  --sl-color-gray-4: #4c5064;
+  --sl-color-gray-5: #292a38;
+  --sl-color-gray-6: #1a1a24;
+  --sl-color-black: #121218;
+
+  --sl-color-bg: #121218;
+  --sl-color-bg-nav: #171720;
+  --sl-color-bg-sidebar: #16161f;
+  --sl-color-bg-inline-code: #222230;
+  --sl-color-hairline-light: #262736;
+  --sl-color-hairline: #262736;
+  --sl-color-hairline-shade: #0b0b10;
+
+  --wiki-surface-elevated: #1c1c28;
+  --wiki-surface-subtle: #181822;
+  --wiki-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.2);
+  --wiki-card-shadow-hover: 0 12px 32px rgba(126, 34, 206, 0.22);
+}
+
+/* Светлая тема: чистая книжная бумага Яндекс Хэндбуков + спелая слива */
+:root[data-theme='light'] {
+  --sl-color-accent-low: #f3ecff;
+  --sl-color-accent: #7e22ce;
+  --sl-color-accent-high: #581c87;
+
+  --sl-color-white: #16181f;
+  --sl-color-gray-1: #242732;
+  --sl-color-gray-2: #474c5e;
+  --sl-color-gray-3: #6c7285;
+  --sl-color-gray-4: #9ea4b5;
+  --sl-color-gray-5: #dcdfe8;
+  --sl-color-gray-6: #f5f6f9;
+  --sl-color-gray-7: #fafbfd;
+  --sl-color-black: #ffffff;
+
+  --sl-color-bg: #ffffff;
+  --sl-color-bg-nav: #ffffff;
+  --sl-color-bg-sidebar: #f7f8fa;
+  --sl-color-bg-inline-code: #f1f2f7;
+  --sl-color-hairline-light: #e7e9f0;
+  --sl-color-hairline: #e7e9f0;
+  --sl-color-hairline-shade: #e7e9f0;
+
+  --wiki-surface-elevated: #ffffff;
+  --wiki-surface-subtle: #f7f8fb;
+  --wiki-card-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 14px rgba(16, 24, 40, 0.04);
+  --wiki-card-shadow-hover: 0 10px 28px rgba(109, 40, 217, 0.11);
+}
+
+/* --------------------------------------------------------------------------
+   Шапка сайта (Header)
+   -------------------------------------------------------------------------- */
+header.header {
+  z-index: 30;
+  background: color-mix(in srgb, var(--sl-color-bg) 88%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--sl-color-hairline);
+}
+
+.site-title {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--sl-color-white);
+  gap: 0.55rem;
+}
+
+site-search button[data-open-modal] {
+  border-radius: 10px;
+  border-color: var(--sl-color-hairline);
+  background: var(--wiki-surface-subtle);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+site-search button[data-open-modal]:hover {
+  border-color: var(--sl-color-accent);
+}
+
+/* --------------------------------------------------------------------------
+   Боковое меню (в духе оглавления Яндекс Хэндбуков)
+   -------------------------------------------------------------------------- */
+.sidebar-pane {
+  border-inline-end: 1px solid var(--sl-color-hairline);
+}
+
+.sidebar-content a {
+  border-radius: 8px;
+  padding: 0.42rem 0.7rem;
+  font-size: 0.915rem;
+  line-height: 1.4;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.sidebar-content a:hover {
+  background-color: color-mix(in srgb, var(--sl-color-accent-low) 75%, transparent);
+  color: var(--sl-color-white);
+}
+
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:hover {
+  background-color: var(--sl-color-accent-low);
+  color: var(--sl-color-accent-high);
+  font-weight: 600;
+}
+
+.sidebar-content summary {
+  padding-block: 0.35rem;
+  border-radius: 8px;
+}
+
+.sidebar-content .large {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* Правое оглавление страницы (ToC) */
+starlight-toc a {
+  font-size: 0.84rem;
+  border-radius: 6px;
+  padding-block: 0.25rem;
+}
+
+starlight-toc a[aria-current='true'] {
+  color: var(--sl-color-accent-high);
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   Читалка конспектов: типографика, ритм и учебные блоки
+   -------------------------------------------------------------------------- */
+.content-panel {
+  border-top-color: var(--sl-color-hairline);
+}
+
+.sl-markdown-content {
+  font-size: var(--sl-text-body);
+  line-height: var(--sl-line-height);
+}
+
+.sl-markdown-content h1,
+.sl-markdown-content h2,
+.sl-markdown-content h3,
+.sl-markdown-content h4,
+#_top {
+  letter-spacing: -0.022em;
+  font-weight: 700;
+}
+
+.sl-markdown-content h2 {
+  margin-top: 2.4rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--sl-color-hairline);
+}
+
+.sl-markdown-content h2:first-child {
+  margin-top: 0.5rem;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.sl-markdown-content h3 {
+  margin-top: 1.75rem;
+}
+
+.sl-markdown-content a:not(.sl-anchor-link):not(.wiki-ver-btn):not(.hb-btn) {
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1.5px;
+  text-decoration-color: color-mix(in srgb, var(--sl-color-accent) 45%, transparent);
+  transition: text-decoration-color 0.15s ease;
+}
+
+.sl-markdown-content a:not(.sl-anchor-link):not(.wiki-ver-btn):not(.hb-btn):hover {
+  text-decoration-color: var(--sl-color-accent);
+}
+
+.sl-markdown-content :not(pre) > code {
+  border-radius: 6px;
+  padding: 0.14rem 0.38rem;
+  font-size: 0.87em;
+  border: 1px solid color-mix(in srgb, var(--sl-color-hairline) 80%, transparent);
+}
+
+/* Выноски (Определение / Пример / Внимание / Важно) — ровная мягкая заливка без полоски слева */
+.sl-markdown-content aside.starlight-aside {
+  border-radius: 16px;
+  border: 0;
+  border-inline-start: 0;
+  padding: 1.15rem 1.35rem;
   margin-block: 1.5rem;
-  padding: 1rem;
+}
+
+:root[data-theme='light'] .sl-markdown-content aside.starlight-aside--note {
+  background: #f4effe;
+  --sl-color-asides-text-accent: #581c87;
+}
+
+:root[data-theme='dark'] .sl-markdown-content aside.starlight-aside--note {
+  background: #1f1930;
+  --sl-color-asides-text-accent: #d8b4fe;
+}
+
+:root[data-theme='light'] .sl-markdown-content aside.starlight-aside--tip {
+  background: #f1f4f9;
+  --sl-color-asides-text-accent: #334155;
+}
+
+:root[data-theme='dark'] .sl-markdown-content aside.starlight-aside--tip {
+  background: #1a202c;
+  --sl-color-asides-text-accent: #cbd5e1;
+}
+
+:root[data-theme='light'] .sl-markdown-content aside.starlight-aside--caution {
+  background: #fbf4e6;
+  --sl-color-asides-text-accent: #854d0e;
+}
+
+:root[data-theme='dark'] .sl-markdown-content aside.starlight-aside--caution {
+  background: #282015;
+  --sl-color-asides-text-accent: #fcd34d;
+}
+
+:root[data-theme='light'] .sl-markdown-content aside.starlight-aside--danger {
+  background: #fceff1;
+  --sl-color-asides-text-accent: #9f1239;
+}
+
+:root[data-theme='dark'] .sl-markdown-content aside.starlight-aside--danger {
+  background: #2c171d;
+  --sl-color-asides-text-accent: #fda4af;
+}
+
+.sl-markdown-content .starlight-aside__title {
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* Защищаем внутренние элементы KaTeX от вертикальных отступов Starlight */
+.sl-markdown-content .katex,
+.sl-markdown-content .katex * {
+  margin-top: 0;
+}
+
+/* Блочные формулы KaTeX — аккуратная карточка с воздухом */
+.sl-markdown-content .katex-display {
+  margin-block: 1.35rem;
+  padding: 0.95rem 1.15rem;
+  border-radius: 12px;
+  background: var(--wiki-surface-subtle);
   border: 1px solid var(--sl-color-hairline);
-  border-radius: 0.5rem;
-  background-color: var(--sl-color-bg-nav);
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.sl-markdown-content aside .katex-display {
+  background: color-mix(in srgb, var(--sl-color-bg) 65%, transparent);
+}
+
+/* Диаграммы Mermaid */
+.mermaid-wrapper {
+  margin-block: 1.6rem;
+  padding: 1.15rem;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 14px;
+  background-color: var(--wiki-surface-subtle);
   overflow-x: auto;
 }
 
@@ -17,40 +306,89 @@
   justify-content: center;
 }
 
-/* Горизонтальная прокрутка для длинных блочных формул KaTeX на узких экранах */
-.katex-display {
-  overflow-x: auto;
-  overflow-y: hidden;
-  padding-block: 0.25rem;
+/* Спойлеры <details> для доказательств и решений */
+.sl-markdown-content details {
+  margin-block: 1.35rem;
+  padding: 0.9rem 1.15rem;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 12px;
+  background-color: var(--wiki-surface-subtle);
+  transition: border-color 0.15s ease;
 }
 
-/* Аккуратный вид спойлеров <details> для доказательств и решений */
-.sl-markdown-content details {
-  margin-block: 1rem;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--sl-color-hairline);
-  border-radius: 0.5rem;
-  background-color: var(--sl-color-bg-nav);
+.sl-markdown-content details:hover {
+  border-color: color-mix(in srgb, var(--sl-color-accent) 45%, var(--sl-color-hairline));
 }
 
 .sl-markdown-content details summary {
   cursor: pointer;
   font-weight: 600;
   color: var(--sl-color-white);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.sl-markdown-content details summary::-webkit-details-marker {
+  display: none;
+}
+
+.sl-markdown-content details summary::before {
+  content: '▸';
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  border-radius: 6px;
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-accent-high);
+  font-size: 0.82rem;
+  margin-inline: 0;
+  -webkit-mask-image: none;
+  mask-image: none;
+  transition: transform 0.18s ease;
+  flex-shrink: 0;
+}
+
+.sl-markdown-content details[open] summary::before {
+  transform: rotate(90deg);
 }
 
 .sl-markdown-content details[open] summary {
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--sl-color-hairline);
 }
 
-/* Метаданные конспекта (status, source, история версий, ссылки) под заголовком */
+/* Карточки перехода Предыдущая / Следующая лекция */
+.pagination-links a {
+  border-radius: 14px;
+  border-color: var(--sl-color-hairline);
+  background: var(--wiki-surface-elevated);
+  box-shadow: var(--wiki-card-shadow);
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.pagination-links a:hover {
+  transform: translateY(-2px);
+  border-color: var(--sl-color-accent);
+  box-shadow: var(--wiki-card-shadow-hover);
+}
+
+/* --------------------------------------------------------------------------
+   Шапка статьи: метаданные, переключатель версий и действия
+   -------------------------------------------------------------------------- */
 .doc-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 0.9rem;
-  margin-top: 0.75rem;
-  font-size: var(--sl-text-sm);
+  gap: 0.55rem 0.9rem;
+  margin-top: 0.9rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--sl-color-hairline);
+  font-size: 0.86rem;
   color: var(--sl-color-gray-2);
 }
 
@@ -58,11 +396,33 @@
   word-break: break-word;
 }
 
-.doc-meta-source a,
-.doc-meta-links a {
-  color: var(--sl-color-text-accent);
+/* Спокойные статусы материала (без кислотного зелёного) */
+.doc-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.58rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.doc-status-badge--verified {
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-accent-high);
+}
+
+.doc-status-badge--draft {
+  background: var(--wiki-surface-subtle);
+  color: var(--sl-color-gray-2);
+  border: 1px solid var(--sl-color-hairline);
+}
+
+.doc-meta-source a {
+  color: var(--sl-color-accent-high);
   text-decoration: underline;
-  text-underline-offset: 0.15em;
+  text-underline-offset: 0.18em;
 }
 
 .doc-meta-links {
@@ -73,8 +433,34 @@
   gap: 0.45rem;
 }
 
-.doc-meta-sep {
-  color: var(--sl-color-gray-4);
+.doc-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid var(--sl-color-hairline);
+  background: var(--wiki-surface-subtle);
+  color: var(--sl-color-gray-1);
+  border-radius: 8px;
+  padding: 0.28rem 0.68rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+
+.doc-meta-pill:hover {
+  border-color: var(--sl-color-accent);
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-accent-high);
+}
+
+.doc-meta-pill--accent {
+  border-color: color-mix(in srgb, var(--sl-color-accent) 35%, transparent);
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-accent-high);
 }
 
 /* Переключатель версий прямо в читалке статьи */
@@ -84,36 +470,19 @@
   align-items: center;
 }
 
-.wiki-ver-trigger {
-  border: 1px solid var(--sl-color-hairline);
-  background: var(--sl-color-bg-nav);
-  color: var(--sl-color-text);
-  border-radius: 0.4rem;
-  padding: 0.2rem 0.55rem;
-  font-size: var(--sl-text-xs);
-  font-weight: 600;
-  line-height: 1.4;
-  cursor: pointer;
-}
-
-.wiki-ver-trigger:hover {
-  border-color: var(--sl-color-text-accent);
-  color: var(--sl-color-white);
-}
-
 .wiki-ver-panel {
   position: absolute;
-  top: calc(100% + 0.4rem);
+  top: calc(100% + 0.45rem);
   right: 0;
-  width: min(24rem, 90vw);
-  max-height: 24rem;
+  width: min(25rem, 90vw);
+  max-height: 25rem;
   overflow-y: auto;
-  z-index: 30;
+  z-index: 40;
   border: 1px solid var(--sl-color-hairline);
-  border-radius: 0.6rem;
-  background: var(--sl-color-bg);
-  box-shadow: var(--sl-shadow-lg);
-  padding: 0.5rem;
+  border-radius: 14px;
+  background: var(--wiki-surface-elevated);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
+  padding: 0.55rem;
 }
 
 .wiki-ver-panel[hidden] {
@@ -127,42 +496,43 @@
 }
 
 .wiki-ver-group {
-  font-size: var(--sl-text-xs);
+  font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   color: var(--sl-color-gray-3);
-  padding: 0.25rem 0.35rem 0.1rem;
+  padding: 0.35rem 0.45rem 0.15rem;
 }
 
 .wiki-ver-item {
   width: 100%;
   text-align: left;
   border: 1px solid transparent;
-  border-radius: 0.45rem;
-  background: var(--sl-color-bg-nav);
+  border-radius: 10px;
+  background: var(--wiki-surface-subtle);
   color: var(--sl-color-text);
-  padding: 0.45rem 0.6rem;
+  padding: 0.52rem 0.7rem;
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: 0.22rem;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
 }
 
 .wiki-ver-item:hover {
-  border-color: var(--sl-color-text-accent);
+  border-color: var(--sl-color-accent);
 }
 
 .wiki-ver-item[aria-current='true'] {
-  border-color: var(--sl-color-text-accent);
+  border-color: var(--sl-color-accent);
   background: var(--sl-color-accent-low);
 }
 
 .wiki-ver-msg {
-  font-size: var(--sl-text-sm);
+  font-size: 0.86rem;
   font-weight: 600;
   color: var(--sl-color-white);
-  line-height: 1.3;
+  line-height: 1.35;
 }
 
 .wiki-ver-meta {
@@ -170,7 +540,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem;
-  font-size: var(--sl-text-xs);
+  font-size: 0.76rem;
   color: var(--sl-color-gray-3);
 }
 
@@ -178,8 +548,8 @@
   font-family: var(--sl-font-mono);
   background: var(--sl-color-bg);
   border: 1px solid var(--sl-color-hairline);
-  border-radius: 0.3rem;
-  padding: 0.02rem 0.35rem;
+  border-radius: 6px;
+  padding: 0.04rem 0.38rem;
 }
 
 .wiki-ver-tag--pr {
@@ -188,24 +558,23 @@
 }
 
 .wiki-ver-empty {
-  padding: 0.6rem;
-  font-size: var(--sl-text-sm);
+  padding: 0.7rem;
+  font-size: 0.86rem;
   color: var(--sl-color-gray-3);
 }
 
-/* Баннер просмотра исторической версии в читалке */
+/* Баннер просмотра исторической версии в читалке — ровная заливка без полосы слева */
 .wiki-ver-banner {
   margin-top: 1rem;
-  padding: 0.85rem 1rem;
-  border: 1px solid var(--sl-color-orange);
-  border-left-width: 4px;
-  border-radius: 0.5rem;
-  background: var(--sl-color-orange-low);
+  padding: 1rem 1.2rem;
+  border: 0;
+  border-radius: 14px;
+  background: var(--sl-color-accent-low);
   color: var(--sl-color-text);
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
-  font-size: var(--sl-text-sm);
+  gap: 0.7rem;
+  font-size: 0.88rem;
 }
 
 .wiki-ver-banner[hidden] {
@@ -222,43 +591,41 @@
   display: inline-flex;
   align-items: center;
   border: 1px solid var(--sl-color-hairline);
-  border-radius: 0.4rem;
+  border-radius: 8px;
   background: var(--sl-color-bg);
-  color: var(--sl-color-text);
-  padding: 0.3rem 0.65rem;
-  font-size: var(--sl-text-xs);
+  color: var(--sl-color-white);
+  padding: 0.34rem 0.72rem;
+  font-size: 0.8rem;
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
 }
 
 .wiki-ver-btn:hover:not(:disabled) {
-  border-color: var(--sl-color-text-accent);
-  color: var(--sl-color-white);
+  border-color: var(--sl-color-accent);
 }
 
 .wiki-ver-btn--primary {
   background: var(--sl-color-accent);
   border-color: var(--sl-color-accent);
-  color: var(--sl-color-text-invert);
+  color: #ffffff;
 }
 
 .wiki-ver-btn--primary:hover {
-  background: var(--sl-color-accent-high);
-  border-color: var(--sl-color-accent-high);
-  color: var(--sl-color-text-invert);
+  filter: brightness(1.08);
+  color: #ffffff;
 }
 
 /* Построчный Diff внутри читалки */
 .wiki-diff {
   margin: 0;
-  padding: 0.85rem 1rem;
+  padding: 1rem 1.15rem;
   border: 1px solid var(--sl-color-hairline);
-  border-radius: 0.5rem;
-  background: var(--sl-color-bg-nav);
+  border-radius: 12px;
+  background: var(--wiki-surface-subtle);
   font-family: var(--sl-font-mono);
-  font-size: var(--sl-text-sm);
-  line-height: 1.55;
+  font-size: 0.85rem;
+  line-height: 1.6;
   overflow-x: auto;
   white-space: pre-wrap;
   word-break: break-word;
@@ -266,20 +633,390 @@
 
 .wiki-diff-line {
   display: block;
-  padding: 0.05rem 0.4rem;
-  border-radius: 0.2rem;
+  padding: 0.06rem 0.45rem;
+  border-radius: 4px;
 }
 
 .wiki-diff-line--add {
-  background: color-mix(in srgb, var(--sl-color-green) 22%, transparent);
+  background: color-mix(in srgb, var(--sl-color-green) 20%, transparent);
 }
 
 .wiki-diff-line--del {
-  background: color-mix(in srgb, var(--sl-color-red) 22%, transparent);
+  background: color-mix(in srgb, var(--sl-color-red) 20%, transparent);
 }
 
 .wiki-diff-line--ctx {
   color: var(--sl-color-gray-3);
+}
+
+/* --------------------------------------------------------------------------
+   Главная страница в стиле Яндекс Хэндбуков + 3D-сцена со сливами
+   -------------------------------------------------------------------------- */
+[data-template='splash'] .main-pane {
+  --sl-content-width: 76rem;
+}
+
+/* Убираем пустую верхнюю панель заголовка на кастомной главной странице */
+.main-pane:has(.hb-landing-marker) .content-panel:first-child {
+  display: none;
+}
+
+.main-pane:has(.hb-landing-marker) .content-panel {
+  border-top: 0;
+  padding-top: 0.5rem;
+}
+
+/* Убираем лишний верхний заголовок на кастомной главной */
+.hb-landing-marker ~ *,
+.hb-hero {
+  position: relative;
+}
+
+.hb-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(300px, 0.88fr);
+  align-items: center;
+  gap: clamp(2rem, 4vw, 4rem);
+  padding-block: clamp(1.25rem, 3.5vw, 3.25rem) clamp(2rem, 4vw, 3.5rem);
+  min-height: min(68vh, 540px);
+}
+
+.hb-hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.25rem;
+  position: relative;
+  z-index: 2;
+}
+
+.hb-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.34rem 0.82rem;
+  border-radius: 999px;
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-accent-high);
+  border: 1px solid color-mix(in srgb, var(--sl-color-accent) 22%, transparent);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.hb-title {
+  margin: 0;
+  font-size: clamp(2.15rem, 1.45rem + 2.6vw, 3.45rem);
+  line-height: 1.09;
+  font-weight: 800;
+  letter-spacing: -0.032em;
+  color: var(--sl-color-white);
+}
+
+.hb-title-accent {
+  background: linear-gradient(120deg, var(--sl-color-accent) 0%, #c026d3 65%, #db2777 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+:root[data-theme='dark'] .hb-title-accent {
+  background: linear-gradient(120deg, #c084fc 0%, #e879f9 60%, #f472b6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hb-lead {
+  margin: 0;
+  max-width: 52ch;
+  font-size: clamp(1.03rem, 0.96rem + 0.3vw, 1.18rem);
+  line-height: 1.62;
+  color: var(--sl-color-gray-2);
+}
+
+.hb-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.hb-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.74rem 1.35rem;
+  border-radius: 12px;
+  font-size: 0.96rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid var(--sl-color-hairline);
+  background: var(--wiki-surface-elevated);
+  color: var(--sl-color-white);
+  box-shadow: var(--wiki-card-shadow);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.hb-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--sl-color-accent);
+  box-shadow: var(--wiki-card-shadow-hover);
+}
+
+.hb-btn--primary {
+  background: var(--sl-color-accent);
+  border-color: var(--sl-color-accent);
+  color: #ffffff;
+}
+
+.hb-btn--primary:hover {
+  background: #6b21a8;
+  border-color: #6b21a8;
+  color: #ffffff;
+}
+
+:root[data-theme='dark'] .hb-btn--primary:hover {
+  background: #a855f7;
+  border-color: #a855f7;
+  color: #ffffff;
+}
+
+.hb-meta-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.1rem;
+  margin-top: 0.35rem;
+  font-size: 0.85rem;
+  color: var(--sl-color-gray-3);
+}
+
+.hb-meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.hb-meta-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sl-color-accent);
+  flex-shrink: 0;
+}
+
+/* Якорь для 3D-ящика со сливами в правой части Hero */
+.hb-crate-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 0.92;
+  min-height: 310px;
+  max-height: 440px;
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--sl-color-accent) 16%, transparent) 0%, transparent 64%),
+    linear-gradient(160deg, var(--wiki-surface-subtle) 0%, color-mix(in srgb, var(--sl-color-accent-low) 55%, var(--sl-color-bg)) 100%);
+  border: 1px solid var(--sl-color-hairline);
+  box-shadow: var(--wiki-card-shadow);
+  cursor: pointer;
+  overflow: visible;
+  user-select: none;
+}
+
+.hb-crate-hint {
+  position: absolute;
+  bottom: 0.95rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.28rem 0.75rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sl-color-bg) 82%, transparent);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--sl-color-hairline);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--sl-color-gray-2);
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+/* Полноэкранный WebGL-слой, чтобы сливы свободно вылетали за пределы карточки ящика */
+.plum-webgl-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 15;
+}
+
+/* Секции каталога курсов и принципов на главной */
+.hb-section {
+  position: relative;
+  z-index: 2;
+  margin-top: clamp(2.25rem, 5vw, 4rem);
+}
+
+.hb-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1.35rem;
+}
+
+.hb-section-title {
+  margin: 0;
+  font-size: clamp(1.5rem, 1.25rem + 0.9vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--sl-color-white);
+}
+
+.hb-section-sub {
+  margin: 0;
+  font-size: 0.94rem;
+  color: var(--sl-color-gray-3);
+}
+
+.hb-course-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.25rem;
+}
+
+.hb-course-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.5rem 1.6rem;
+  border-radius: 20px;
+  border: 1px solid var(--sl-color-hairline);
+  background: var(--wiki-surface-elevated);
+  box-shadow: var(--wiki-card-shadow);
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.hb-course-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--sl-color-accent);
+  box-shadow: var(--wiki-card-shadow-hover);
+}
+
+.hb-course-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.hb-course-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.24rem 0.65rem;
+  border-radius: 8px;
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-accent-high);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.hb-course-badge {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--sl-color-gray-3);
+}
+
+.hb-course-title {
+  margin: 0;
+  font-size: 1.32rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--sl-color-white);
+}
+
+.hb-course-desc {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.58;
+  color: var(--sl-color-gray-2);
+  flex: 1;
+}
+
+.hb-course-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--sl-color-hairline);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--sl-color-accent-high);
+}
+
+.hb-course-arrow {
+  transition: transform 0.18s ease;
+}
+
+.hb-course-card:hover .hb-course-arrow {
+  transform: translateX(4px);
+}
+
+/* Блок преимуществ (3 карточки в ряд как в Яндекс Хэндбуках) */
+.hb-features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.1rem;
+}
+
+.hb-feature-card {
+  padding: 1.35rem 1.45rem;
+  border-radius: 18px;
+  border: 1px solid var(--sl-color-hairline);
+  background: var(--wiki-surface-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.hb-feature-num {
+  font-family: var(--sl-font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--sl-color-accent-high);
+}
+
+.hb-feature-title {
+  margin: 0;
+  font-size: 1.06rem;
+  font-weight: 700;
+  color: var(--sl-color-white);
+}
+
+.hb-feature-desc {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--sl-color-gray-2);
+}
+
+@media (max-width: 900px) {
+  .hb-hero {
+    grid-template-columns: 1fr;
+    min-height: auto;
+    padding-top: 0.75rem;
+  }
+
+  .hb-crate-stage {
+    max-width: 440px;
+    margin-inline: auto;
+    min-height: 270px;
+  }
 }
 
 @media (max-width: 720px) {

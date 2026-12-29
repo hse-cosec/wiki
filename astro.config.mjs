@@ -12,6 +12,12 @@ export default defineConfig({
   site: 'https://hse-cosec.github.io',
   base: '/wiki',
 
+  vite: {
+    build: {
+      chunkSizeWarningLimit: 900,
+    },
+  },
+
   markdown: {
     processor: unified({
       remarkPlugins: [remarkMath, remarkMermaid],
@@ -21,8 +27,9 @@ export default defineConfig({
 
   integrations: [
     starlight({
-      title: 'Учебная вики',
+      title: 'HSE COSEC Wiki',
       description: 'Публичная база конспектов, лекций и практик по учебным предметам.',
+      favicon: '/favicon.svg',
       defaultLocale: 'root',
       locales: {
         root: {
@@ -30,6 +37,23 @@ export default defineConfig({
           lang: 'ru',
         },
       },
+      head: [
+        {
+          tag: 'link',
+          attrs: { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+        },
+        {
+          tag: 'link',
+          attrs: { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: true },
+        },
+        {
+          tag: 'link',
+          attrs: {
+            rel: 'stylesheet',
+            href: 'https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap',
+          },
+        },
+      ],
       editLink: {
         baseUrl: 'https://github.com/hse-cosec/wiki/edit/main/',
       },
@@ -55,6 +79,7 @@ export default defineConfig({
       ],
       components: {
         Head: './src/components/Head.astro',
+        SiteTitle: './src/components/SiteTitle.astro',
         PageTitle: './src/components/PageTitle.astro',
         EditLink: './src/components/EditLink.astro',
       },

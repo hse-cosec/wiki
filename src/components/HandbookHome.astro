@@ -1,0 +1,117 @@
+---
+import { getSubjectGroups } from '../lib/kb';
+
+const groups = await getSubjectGroups();
+const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
+const firstCourseHref = groups[0]
+  ? `${base}/subjects/${groups[0].slug}/`
+  : `${base}/subjects/demo-course/`;
+
+function pluralMaterials(n: number): string {
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return `${n} страница`;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} страницы`;
+  return `${n} страниц`;
+}
+---
+
+<div class="hb-landing-marker not-content">
+  <section class="hb-hero">
+    <div class="hb-hero-copy">
+      <span class="hb-kicker">HSE COSEC · Учебный хэндбук</span>
+      <h1 id="_top" class="hb-title">
+        Конспекты и <span class="hb-title-accent">сливы</span> курса — в формате учебника
+      </h1>
+      <p class="hb-lead">
+        Общая база лекций, доказательств, формул и разборов за все годы обучения.
+        Правится прямо в браузере, хранит историю каждой версии и отдаёт чистый Markdown для AI-агентов.
+      </p>
+      <div class="hb-cta-row">
+        <a class="hb-btn hb-btn--primary" href={firstCourseHref}>
+          Открыть курсы →
+        </a>
+        <a class="hb-btn" href={`${base}/editor/?mode=new`}>
+          Добавить конспект
+        </a>
+      </div>
+      <div class="hb-meta-chips">
+        <span class="hb-meta-chip"><span class="hb-meta-dot" />LaTeX и Mermaid</span>
+        <span class="hb-meta-chip"><span class="hb-meta-dot" />История версий в читалке</span>
+        <span class="hb-meta-chip"><span class="hb-meta-dot" />llms.txt для AI-агентов</span>
+      </div>
+    </div>
+
+    <div
+      id="plum-stage-anchor"
+      class="hb-crate-stage"
+      role="button"
+      tabindex="0"
+      title="Прокрутите страницу вниз или кликните по ящику"
+    >
+      <span class="hb-crate-hint">Прокрутите вниз — сливы вылетят из ящика ↓</span>
+    </div>
+  </section>
+
+  <section class="hb-section">
+    <div class="hb-section-head">
+      <h2 class="hb-section-title">Предметы и курсы</h2>
+      <p class="hb-section-sub">Список обновляется автоматически при добавлении папки в subjects/</p>
+    </div>
+
+    <div class="hb-course-grid">
+      {groups.map((group) => (
+        <a class="hb-course-card" href={`${base}/subjects/${group.slug}/`}>
+          <div class="hb-course-top">
+            <span class="hb-course-tag">{group.slug}</span>
+            <span class="hb-course-badge">{pluralMaterials(group.docs.length)}</span>
+          </div>
+          <h3 class="hb-course-title">{group.title}</h3>
+          <p class="hb-course-desc">
+            {group.description ?? 'Конспекты лекций, ключевые определения, формулы и разборы задач.'}
+          </p>
+          <div class="hb-course-foot">
+            <span>Перейти к материалам</span>
+            <span class="hb-course-arrow" aria-hidden="true">→</span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="hb-section">
+    <div class="hb-section-head">
+      <h2 class="hb-section-title">Как устроена вики</h2>
+      <p class="hb-section-sub">Сделано для долгого чтения, быстрой правки и работы с AI</p>
+    </div>
+
+    <div class="hb-features-grid">
+      <div class="hb-feature-card">
+        <span class="hb-feature-num">01 / ЧИТАЛКА</span>
+        <h3 class="hb-feature-title">Версии прямо внутри статьи</h3>
+        <p class="hb-feature-desc">
+          Если кто-то перетёр конспект, нажмите «История версий» под заголовком статьи: посмотрите старую версию, diff и откатите её в один клик.
+        </p>
+      </div>
+      <div class="hb-feature-card">
+        <span class="hb-feature-num">02 / РЕДАКТОР</span>
+        <h3 class="hb-feature-title">Правки в браузере с живым KaTeX</h3>
+        <p class="hb-feature-desc">
+          Вход через GitHub фиксирует автора в истории коммитов. Формулы, выноски и схемы Mermaid рендерятся в превью по мере набора.
+        </p>
+      </div>
+      <div class="hb-feature-card">
+        <span class="hb-feature-num">03 / AI-АГЕНТЫ</span>
+        <h3 class="hb-feature-title">Готовая база знаний</h3>
+        <p class="hb-feature-desc">
+          Каждая статья доступна как чистый <code>.md</code>, каждый предмет — как <code>llms-full.txt</code>, а вся вики проиндексирована в{' '}
+          <a href={`${base}/llms.txt`}>llms.txt</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  import '../scripts/plum-crate';
+</script>

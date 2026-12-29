@@ -1,8 +1,9 @@
 ---
 import Default from '@astrojs/starlight/components/PageTitle.astro';
-import { Badge } from '@astrojs/starlight/components';
 
 const entry = Astro.locals.starlightRoute.entry;
+const isCustomLanding =
+  entry.data.template === 'splash' && (entry.id === '' || entry.id === 'index');
 const { status, source } = entry.data;
 const isSourceUrl = typeof source === 'string' && /^https?:\/\//i.test(source);
 
@@ -20,11 +21,15 @@ const editorHref = isSubjectDoc
   : null;
 ---
 
-<Default />
+{!isCustomLanding && <Default />}
 {(status || source || isSubjectDoc) && (
   <div class="doc-meta">
-    {status === 'Verified' && <Badge text="Verified" variant="success" />}
-    {status === 'AI-draft' && <Badge text="AI-draft" variant="caution" />}
+    {status === 'Verified' && (
+      <span class="doc-status-badge doc-status-badge--verified">Verified</span>
+    )}
+    {status === 'AI-draft' && (
+      <span class="doc-status-badge doc-status-badge--draft">AI-draft</span>
+    )}
     {source && (
       <span class="doc-meta-source">
         Источник:{' '}
@@ -47,7 +52,7 @@ const editorHref = isSubjectDoc
           <button
             type="button"
             id="versions-toggle-btn"
-            class="wiki-ver-trigger"
+            class="doc-meta-pill"
             aria-expanded="false"
             aria-controls="versions-panel"
           >
@@ -58,22 +63,19 @@ const editorHref = isSubjectDoc
           </div>
         </div>
         {editorHref && (
-          <>
-            <span class="doc-meta-sep" aria-hidden="true">·</span>
-            <a href={editorHref} title="Редактировать статью во встроенном редакторе">Редактировать</a>
-          </>
+          <a class="doc-meta-pill doc-meta-pill--accent" href={editorHref} title="Редактировать статью во встроенном редакторе">
+            Редактировать
+          </a>
         )}
         {markdownHref && (
-          <>
-            <span class="doc-meta-sep" aria-hidden="true">·</span>
-            <a href={markdownHref} title="Открыть страницу в чистом Markdown для AI-агента">.md</a>
-          </>
+          <a class="doc-meta-pill" href={markdownHref} title="Открыть страницу в чистом Markdown для AI-агента">
+            .md
+          </a>
         )}
         {subjectBundleHref && (
-          <>
-            <span class="doc-meta-sep" aria-hidden="true">·</span>
-            <a href={subjectBundleHref} title="Весь курс одним текстовым файлом для AI-агента">Курс для AI (.txt)</a>
-          </>
+          <a class="doc-meta-pill" href={subjectBundleHref} title="Весь курс одним текстовым файлом для AI-агента">
+            Курс для AI (.txt)
+          </a>
         )}
       </div>
     )}
