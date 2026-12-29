@@ -1,0 +1,11 @@
+# Скопируйте этот файл в .dev.vars для локального `pnpm dev` внутри worker/
+# Файл .dev.vars не коммитится в git.
+GITHUB_TOKEN=github_pat_replace_me
+# GitHub OAuth App (для входа пользователей и фиксации автора @login):
+GITHUB_OAUTH_CLIENT_ID=replace_me
+GITHUB_OAUTH_CLIENT_SECRET=replace_me
+# SESSION_SECRET=optional_random_string
+# EDIT_PASSPHRASE=optional_secret_code
+# TURNSTILE_SECRET_KEY=optional_turnstile_secret
+# TELEGRAM_BOT_TOKEN=optional_bot_token
+# TELEGRAM_CHAT_ID=optional_chat_id

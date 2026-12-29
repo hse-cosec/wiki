@@ -42,6 +42,8 @@ jobs:
       - name: Build site
         env:
           ASTRO_TELEMETRY_DISABLED: 1
+          PUBLIC_WIKI_API_URL: ${{ vars.PUBLIC_WIKI_API_URL }}
+          PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
         run: pnpm build
 
       - name: Upload Pages artifact

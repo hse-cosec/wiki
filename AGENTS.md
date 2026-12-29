@@ -13,7 +13,8 @@
 - `src/content/docs/subjects/<slug>/` — учебные предметы (боковое меню строится автоматически по этой папке).
 - `templates/` — эталонные шаблоны нового предмета и лекции.
 - `scripts/check-content.mjs` — автоматическая проверка правил контента (`pnpm check`).
-- `src/lib/kb.ts` и `src/pages/` — генерация машиночитаемых эндпоинтов базы знаний для AI-агентов (`/llms.txt`, `/llms-full.txt`, `/index.json`, `/subjects/<slug>/llms-full.txt`, `/subjects/.../*.md`).
+- `src/lib/kb.ts` и `src/pages/` — генерация машиночитаемых эндпоинтов базы знаний для AI-агентов (`/llms.txt`, `/llms-full.txt`, `/index.json`, `/subjects/<slug>/llms-full.txt`, `/subjects/.../*.md`) и встроенного веб-редактора (`/editor/`).
+- `worker/` — Cloudflare Worker, принимающий правки из `/editor/` и открывающий Pull Request в `hse-cosec/wiki` (отдельный `package.json`, не влияет на сборку Astro).
 - `.agents/skills/add-lecture/SKILL.md` — пошаговый навык превращения исходников (PDF, слайдов, расшифровок, черновиков) в готовый конспект.
 
 ---

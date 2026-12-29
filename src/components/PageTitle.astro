@@ -13,6 +13,13 @@ const subjectIndexMatch = entry.id.match(/^subjects\/([^/]+)$/);
 const subjectBundleHref = subjectIndexMatch
   ? `${base}/subjects/${subjectIndexMatch[1]}/llms-full.txt`
   : null;
+const repoFilePath = entry.filePath ?? `src/content/docs/${entry.id}.md`;
+const editorHref = isSubjectDoc
+  ? `${base}/editor/?path=${encodeURIComponent(repoFilePath)}`
+  : null;
+const historyHref = isSubjectDoc
+  ? `${base}/editor/?path=${encodeURIComponent(repoFilePath)}&mode=history`
+  : null;
 ---
 
 <Default />
@@ -32,6 +39,18 @@ const subjectBundleHref = subjectIndexMatch
     )}
     {markdownHref && (
       <span class="doc-meta-links">
+        {editorHref && (
+          <>
+            <a href={editorHref} title="Редактировать статью прямо в браузере">Редактировать</a>
+            {' · '}
+          </>
+        )}
+        {historyHref && (
+          <>
+            <a href={historyHref} title="Посмотреть прошлые версии, ветки и откатить изменения">История</a>
+            {' · '}
+          </>
+        )}
         <a href={markdownHref} title="Открыть страницу в чистом Markdown для AI-агента">Markdown (.md)</a>
         {subjectBundleHref && (
           <>

@@ -1,0 +1,12 @@
+name = "hse-cosec-wiki-editor"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+[vars]
+GITHUB_OWNER = "hse-cosec"
+GITHUB_REPO = "wiki"
+GITHUB_BRANCH = "main"
+# "pr" — изменения открываются отдельной веткой и Pull Request;
+# "direct" — статья обновляется сразу в main (все прошлые версии остаются в истории Git)
+COMMIT_MODE = "direct"
+ALLOWED_ORIGINS = "https://hse-cosec.github.io,http://localhost:4321,http://127.0.0.1:4321"
