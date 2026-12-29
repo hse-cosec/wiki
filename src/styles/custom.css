@@ -43,12 +43,12 @@
   margin-bottom: 0.75rem;
 }
 
-/* Метаданные конспекта (status и source) под заголовком страницы */
+/* Метаданные конспекта (status, source, история версий, ссылки) под заголовком */
 .doc-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 1rem;
+  gap: 0.5rem 0.9rem;
   margin-top: 0.75rem;
   font-size: var(--sl-text-sm);
   color: var(--sl-color-gray-2);
@@ -67,4 +67,228 @@
 
 .doc-meta-links {
   margin-left: auto;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.doc-meta-sep {
+  color: var(--sl-color-gray-4);
+}
+
+/* Переключатель версий прямо в читалке статьи */
+.wiki-ver-root {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.wiki-ver-trigger {
+  border: 1px solid var(--sl-color-hairline);
+  background: var(--sl-color-bg-nav);
+  color: var(--sl-color-text);
+  border-radius: 0.4rem;
+  padding: 0.2rem 0.55rem;
+  font-size: var(--sl-text-xs);
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.wiki-ver-trigger:hover {
+  border-color: var(--sl-color-text-accent);
+  color: var(--sl-color-white);
+}
+
+.wiki-ver-panel {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  width: min(24rem, 90vw);
+  max-height: 24rem;
+  overflow-y: auto;
+  z-index: 30;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 0.6rem;
+  background: var(--sl-color-bg);
+  box-shadow: var(--sl-shadow-lg);
+  padding: 0.5rem;
+}
+
+.wiki-ver-panel[hidden] {
+  display: none;
+}
+
+.wiki-ver-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.wiki-ver-group {
+  font-size: var(--sl-text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--sl-color-gray-3);
+  padding: 0.25rem 0.35rem 0.1rem;
+}
+
+.wiki-ver-item {
+  width: 100%;
+  text-align: left;
+  border: 1px solid transparent;
+  border-radius: 0.45rem;
+  background: var(--sl-color-bg-nav);
+  color: var(--sl-color-text);
+  padding: 0.45rem 0.6rem;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.wiki-ver-item:hover {
+  border-color: var(--sl-color-text-accent);
+}
+
+.wiki-ver-item[aria-current='true'] {
+  border-color: var(--sl-color-text-accent);
+  background: var(--sl-color-accent-low);
+}
+
+.wiki-ver-msg {
+  font-size: var(--sl-text-sm);
+  font-weight: 600;
+  color: var(--sl-color-white);
+  line-height: 1.3;
+}
+
+.wiki-ver-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-color-gray-3);
+}
+
+.wiki-ver-tag {
+  font-family: var(--sl-font-mono);
+  background: var(--sl-color-bg);
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 0.3rem;
+  padding: 0.02rem 0.35rem;
+}
+
+.wiki-ver-tag--pr {
+  border-color: var(--sl-color-orange);
+  color: var(--sl-color-orange-high);
+}
+
+.wiki-ver-empty {
+  padding: 0.6rem;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-gray-3);
+}
+
+/* Баннер просмотра исторической версии в читалке */
+.wiki-ver-banner {
+  margin-top: 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--sl-color-orange);
+  border-left-width: 4px;
+  border-radius: 0.5rem;
+  background: var(--sl-color-orange-low);
+  color: var(--sl-color-text);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  font-size: var(--sl-text-sm);
+}
+
+.wiki-ver-banner[hidden] {
+  display: none;
+}
+
+.wiki-ver-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.wiki-ver-btn {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 0.4rem;
+  background: var(--sl-color-bg);
+  color: var(--sl-color-text);
+  padding: 0.3rem 0.65rem;
+  font-size: var(--sl-text-xs);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.wiki-ver-btn:hover:not(:disabled) {
+  border-color: var(--sl-color-text-accent);
+  color: var(--sl-color-white);
+}
+
+.wiki-ver-btn--primary {
+  background: var(--sl-color-accent);
+  border-color: var(--sl-color-accent);
+  color: var(--sl-color-text-invert);
+}
+
+.wiki-ver-btn--primary:hover {
+  background: var(--sl-color-accent-high);
+  border-color: var(--sl-color-accent-high);
+  color: var(--sl-color-text-invert);
+}
+
+/* Построчный Diff внутри читалки */
+.wiki-diff {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 0.5rem;
+  background: var(--sl-color-bg-nav);
+  font-family: var(--sl-font-mono);
+  font-size: var(--sl-text-sm);
+  line-height: 1.55;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.wiki-diff-line {
+  display: block;
+  padding: 0.05rem 0.4rem;
+  border-radius: 0.2rem;
+}
+
+.wiki-diff-line--add {
+  background: color-mix(in srgb, var(--sl-color-green) 22%, transparent);
+}
+
+.wiki-diff-line--del {
+  background: color-mix(in srgb, var(--sl-color-red) 22%, transparent);
+}
+
+.wiki-diff-line--ctx {
+  color: var(--sl-color-gray-3);
+}
+
+@media (max-width: 720px) {
+  .doc-meta-links {
+    margin-left: 0;
+  }
+
+  .wiki-ver-panel {
+    left: 0;
+    right: auto;
+  }
 }

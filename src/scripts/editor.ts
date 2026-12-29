@@ -1,5 +1,10 @@
-import katex from 'katex';
-import { marked } from 'marked';
+import {
+  escapeHtml,
+  parseMarkdownFile,
+  renderMarkdownToHtml,
+  renderMermaidIn,
+  serializeMarkdownFile,
+} from './markdown-render';
 
 interface EditorConfig {
   apiUrl: string;
@@ -8,15 +13,6 @@ interface EditorConfig {
   repoName: string;
   repoBranch: string;
   turnstileSiteKey: string;
-}
-
-interface FrontmatterData {
-  title: string;
-  description: string;
-  status: 'AI-draft' | 'Verified' | '';
-  source: string;
-  sidebarOrder: string;
-  extraLines: string[];
 }
 
 interface SubjectInfo {
@@ -29,27 +25,6 @@ interface AuthUser {
   login: string;
   name: string;
   avatarUrl: string;
-}
-
-interface CommitItem {
-  sha: string;
-  shortSha: string;
-  message: string;
-  date: string;
-  authorLogin: string | null;
-  authorName: string;
-  authorAvatar: string | null;
-  htmlUrl: string;
-}
-
-interface OpenPrItem {
-  number: number;
-  title: string;
-  branch: string;
-  headSha: string;
-  author: string;
-  htmlUrl: string;
-  createdAt: string;
 }
 
 const SESSION_STORAGE_KEY = 'hse-wiki-gh-session';
@@ -95,289 +70,6 @@ const DEFAULT_COURSE_BODY = `Краткое описание курса: чем�
 1. Автор. *Название учебника*.
 `;
 
-function initTheme(): void {
-  const saved = localStorage.getItem('starlight-theme');
-  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const theme = saved === 'dark' || saved === 'light' ? saved : prefersDark ? 'dark' : 'light';
-  document.documentElement.dataset.theme = theme;
-}
-
-function toggleTheme(): void {
-  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-  document.documentElement.dataset.theme = next;
-  localStorage.setItem('starlight-theme', next);
-}
-
-function unquoteYaml(val: string): string {
-  const trimmed = val.trim();
-  if (
-    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
-    (trimmed.startsWith("'") && trimmed.endsWith("'"))
-  ) {
-    return trimmed.slice(1, -1);
-  }
-  return trimmed;
-}
-
-function formatYamlValue(val: string): string {
-  const trimmed = val.trim();
-  if (/[:#\[\]{}&*!|>'"%@`]|^\s|\s$/.test(trimmed) || trimmed === '') {
-    return JSON.stringify(trimmed);
-  }
-  return trimmed;
-}
-
-function parseMarkdownFile(raw: string): { fm: FrontmatterData; body: string } {
-  const fm: FrontmatterData = {
-    title: '',
-    description: '',
-    status: 'AI-draft',
-    source: '',
-    sidebarOrder: '',
-    extraLines: [],
-  };
-
-  const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
-  if (!match) {
-    return { fm, body: raw };
-  }
-
-  const lines = match[1].split(/\r?\n/);
-  const body = match[2];
-  let inSidebar = false;
-
-  for (let i = 0; i < lines.length; i += 1) {
-    const line = lines[i];
-    if (inSidebar) {
-      const orderMatch = line.match(/^\s+order:\s*(\d+)\s*$/);
-      if (orderMatch) {
-        fm.sidebarOrder = orderMatch[1];
-        continue;
-      }
-      if (/^\s+/.test(line)) {
-        fm.extraLines.push(line);
-        continue;
-      }
-      inSidebar = false;
-    }
-
-    if (/^sidebar:\s*$/.test(line)) {
-      inSidebar = true;
-      continue;
-    }
-
-    const kv = line.match(/^([a-zA-Z0-9_-]+):\s*(.*)$/);
-    if (!kv) {
-      if (line.trim()) fm.extraLines.push(line);
-      continue;
-    }
-
-    const [, key, rawValue] = kv;
-    const value = unquoteYaml(rawValue);
-    if (key === 'title') fm.title = value;
-    else if (key === 'description') fm.description = value;
-    else if (key === 'status' && (value === 'AI-draft' || value === 'Verified')) fm.status = value;
-    else if (key === 'source') fm.source = value;
-    else fm.extraLines.push(line);
-  }
-
-  return { fm, body };
-}
-
-function serializeMarkdownFile(fm: FrontmatterData, body: string): string {
-  const lines: string[] = ['---'];
-  lines.push(`title: ${formatYamlValue(fm.title)}`);
-  if (fm.description.trim()) {
-    lines.push(`description: ${formatYamlValue(fm.description)}`);
-  }
-  if (fm.status) {
-    lines.push(`status: ${fm.status}`);
-  }
-  if (fm.source.trim()) {
-    lines.push(`source: ${formatYamlValue(fm.source)}`);
-  }
-  if (fm.sidebarOrder.trim() && /^\d+$/.test(fm.sidebarOrder.trim())) {
-    lines.push('sidebar:');
-    lines.push(`  order: ${fm.sidebarOrder.trim()}`);
-  }
-  for (const extra of fm.extraLines) {
-    if (!/^\s+/.test(extra)) {
-      lines.push(extra);
-    }
-  }
-  lines.push('---', '', body.trimEnd(), '');
-  return lines.join('\n');
-}
-
-function escapeHtml(text: string): string {
-  return text
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;');
-}
-
-function sanitizePreviewHtml(html: string): string {
-  return html
-    .replace(/<script\b[\s\S]*?<\/script>/gi, '')
-    .replace(/<iframe\b[\s\S]*?<\/iframe>/gi, '')
-    .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
-}
-
-function renderMarkdownPreview(markdown: string): string {
-  const placeholders = new Map<string, string>();
-  let counter = 0;
-
-  const stash = (html: string): string => {
-    const key = `@@ED_TOKEN_${counter++}@@`;
-    placeholders.set(key, html);
-    return key;
-  };
-
-  let src = markdown.replace(/\r\n/g, '\n');
-
-  src = src.replace(/^```mermaid[ \t]*\n([\s\S]*?)^```[ \t]*$/gm, (_m, diagram: string) => {
-    return stash(
-      `<div class="mermaid-wrapper"><pre class="mermaid">${escapeHtml(diagram.trim())}</pre></div>`,
-    );
-  });
-
-  src = src.replace(/^```([\w-]*)[ \t]*\n([\s\S]*?)^```[ \t]*$/gm, (_m, lang: string, code: string) => {
-    const cls = lang ? ` class="language-${escapeHtml(lang)}"` : '';
-    return stash(`<pre><code${cls}>${escapeHtml(code)}</code></pre>`);
-  });
-
-  src = src.replace(
-    /^:::(note|tip|caution|danger)(?:\[([^\]]+)\])?[ \t]*\n([\s\S]*?)^:::[ \t]*$/gm,
-    (_m, kind: string, customTitle: string | undefined, inner: string) => {
-      const defaults: Record<string, string> = {
-        note: 'Заметка',
-        tip: 'Совет',
-        caution: 'Внимание',
-        danger: 'Важно',
-      };
-      const title = customTitle?.trim() || defaults[kind] || kind;
-      const innerHtml = renderMarkdownPreview(inner.trim());
-      return stash(
-        `<div class="ed-callout ed-callout--${kind}"><div class="ed-callout-title">${escapeHtml(title)}</div>${innerHtml}</div>`,
-      );
-    },
-  );
-
-  src = src.replace(/\$\$\s*\n([\s\S]*?)\n\s*\$\$/g, (_m, tex: string) => {
-    try {
-      return stash(
-        katex.renderToString(tex.trim(), { displayMode: true, throwOnError: false }),
-      );
-    } catch {
-      return stash(`<pre>${escapeHtml(tex)}</pre>`);
-    }
-  });
-
-  src = src.replace(/`([^`\n]+)`/g, (_m, code: string) => {
-    return stash(`<code>${escapeHtml(code)}</code>`);
-  });
-
-  src = src.replace(/(?<!\\)\$([^$\n]+?)(?<!\\)\$/g, (_m, tex: string) => {
-    try {
-      return stash(
-        katex.renderToString(tex.trim(), { displayMode: false, throwOnError: false }),
-      );
-    } catch {
-      return stash(`<code>${escapeHtml(tex)}</code>`);
-    }
-  });
-
-  let html = marked.parse(src, { async: false, gfm: true, breaks: false }) as string;
-
-  for (const [key, value] of placeholders.entries()) {
-    html = html.replaceAll(`<p>${key}</p>`, value);
-    html = html.replaceAll(key, value);
-  }
-
-  return sanitizePreviewHtml(html);
-}
-
-async function renderMermaidIn(container: HTMLElement): Promise<void> {
-  const nodes = Array.from(container.querySelectorAll<HTMLElement>('pre.mermaid'));
-  if (nodes.length === 0) return;
-
-  const { default: mermaid } = await import('mermaid');
-  mermaid.initialize({
-    startOnLoad: false,
-    securityLevel: 'strict',
-    theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'default',
-  });
-  try {
-    await mermaid.run({ nodes });
-  } catch {
-    // При неполном синтаксисе во время набора оставляем исходник
-  }
-}
-
-function buildLineDiffHtml(oldText: string, newText: string): string {
-  const a = oldText.replace(/\r\n/g, '\n').split('\n');
-  const b = newText.replace(/\r\n/g, '\n').split('\n');
-
-  if (a.length * b.length > 250_000) {
-    return `<span class="ed-diff-line ed-diff-line--ctx">Файл слишком большой для построчного diff в браузере — посмотрите превью или откройте коммит на GitHub.</span>`;
-  }
-
-  const m = a.length;
-  const n = b.length;
-  const dp: Uint32Array[] = Array.from({ length: m + 1 }, () => new Uint32Array(n + 1));
-
-  for (let i = m - 1; i >= 0; i -= 1) {
-    for (let j = n - 1; j >= 0; j -= 1) {
-      if (a[i] === b[j]) dp[i][j] = dp[i + 1][j + 1] + 1;
-      else dp[i][j] = dp[i + 1][j] >= dp[i][j + 1] ? dp[i + 1][j] : dp[i][j + 1];
-    }
-  }
-
-  const rows: Array<{ kind: 'ctx' | 'del' | 'add'; line: string }> = [];
-  let i = 0;
-  let j = 0;
-  while (i < m && j < n) {
-    if (a[i] === b[j]) {
-      rows.push({ kind: 'ctx', line: a[i] });
-      i += 1;
-      j += 1;
-    } else if (dp[i + 1][j] >= dp[i][j + 1]) {
-      rows.push({ kind: 'del', line: a[i] });
-      i += 1;
-    } else {
-      rows.push({ kind: 'add', line: b[j] });
-      j += 1;
-    }
-  }
-  while (i < m) rows.push({ kind: 'del', line: a[i++] });
-  while (j < n) rows.push({ kind: 'add', line: b[j++] });
-
-  const hasChanges = rows.some((r) => r.kind !== 'ctx');
-  if (!hasChanges) {
-    return `<span class="ed-diff-line ed-diff-line--ctx">Нет отличий от текущей версии в main.</span>`;
-  }
-
-  return rows
-    .map((r) => {
-      const prefix = r.kind === 'add' ? '+ ' : r.kind === 'del' ? '- ' : '  ';
-      return `<span class="ed-diff-line ed-diff-line--${r.kind}">${prefix}${escapeHtml(r.line)}</span>`;
-    })
-    .join('\n');
-}
-
-function formatDateRu(iso: string): string {
-  if (!iso) return '';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleString('ru-RU', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-}
-
 function insertAtCursor(
   textarea: HTMLTextAreaElement,
   before: string,
@@ -418,8 +110,14 @@ function captureSessionFromHash(): string | null {
   return localStorage.getItem(SESSION_STORAGE_KEY);
 }
 
+function repoPathToArticleUrl(baseUrl: string, repoPath: string): string | null {
+  const match = repoPath.match(/^src\/content\/docs\/(subjects\/.+)\.md$/);
+  if (!match) return null;
+  const withoutIndex = match[1].replace(/\/index$/, '');
+  return `${baseUrl}/${withoutIndex}/`;
+}
+
 export async function mountEditor(config: EditorConfig): Promise<void> {
-  initTheme();
   let sessionToken = captureSessionFromHash();
 
   const $ = <T extends HTMLElement>(id: string): T => {
@@ -429,10 +127,9 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
   };
 
   const bannerEl = $<HTMLDivElement>('ed-banner');
+  const backArticleLink = $<HTMLAnchorElement>('back-article-link');
   const modeEditBtn = $<HTMLButtonElement>('mode-edit-btn');
-  const modeHistoryBtn = $<HTMLButtonElement>('mode-history-btn');
   const modeNewBtn = $<HTMLButtonElement>('mode-new-btn');
-  const themeBtn = $<HTMLButtonElement>('theme-toggle-btn');
 
   const authBoxEl = $<HTMLDivElement>('auth-box');
   const githubLoginBtn = $<HTMLButtonElement>('github-login-btn');
@@ -440,18 +137,6 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
   const userAvatarEl = $<HTMLImageElement>('user-avatar');
   const userLoginEl = $<HTMLSpanElement>('user-login');
   const githubLogoutBtn = $<HTMLButtonElement>('github-logout-btn');
-
-  const editorSectionEl = $<HTMLDivElement>('editor-section');
-  const historySectionEl = $<HTMLElement>('history-section');
-  const historyListEl = $<HTMLDivElement>('history-list');
-  const historyRefreshBtn = $<HTMLButtonElement>('history-refresh-btn');
-  const historyViewerTitleEl = $<HTMLSpanElement>('history-viewer-title');
-  const historyViewPreviewBtn = $<HTMLButtonElement>('history-view-preview-btn');
-  const historyViewDiffBtn = $<HTMLButtonElement>('history-view-diff-btn');
-  const historyRestoreBtn = $<HTMLButtonElement>('history-restore-btn');
-  const historyGithubLink = $<HTMLAnchorElement>('history-github-link');
-  const historyPreviewEl = $<HTMLDivElement>('history-preview');
-  const historyDiffEl = $<HTMLPreElement>('history-diff');
 
   const createFieldsEl = $<HTMLDivElement>('create-fields');
   const subjectSelectEl = $<HTMLSelectElement>('subject-select');
@@ -482,14 +167,9 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
   const turnstileWrapEl = $<HTMLDivElement>('turnstile-wrap');
   const submitBtn = $<HTMLButtonElement>('submit-btn');
   const copyBtn = $<HTMLButtonElement>('copy-btn');
-  const githubFallbackLink = $<HTMLAnchorElement>('github-fallback-link');
 
-  let viewMode: 'edit' | 'history' | 'create' = 'edit';
+  let mode: 'edit' | 'create' = 'edit';
   let currentEditPath = '';
-  let currentMainRaw = '';
-  let selectedRevisionRaw = '';
-  let selectedRevisionLabel = '';
-  let historyViewTab: 'preview' | 'diff' = 'preview';
   let extraFrontmatterLines: string[] = [];
 
   let turnstileToken = '';
@@ -555,7 +235,7 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
   };
 
   const computeTargetPath = (): string => {
-    if (viewMode !== 'create') return currentEditPath;
+    if (mode === 'edit') return currentEditPath;
     const chosenSubject =
       subjectSelectEl.value === '__new__'
         ? slugify(newSubjectInputEl.value)
@@ -572,13 +252,14 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
   const updatePathUI = () => {
     const targetPath = computeTargetPath();
     pathPreviewEl.textContent = targetPath || 'не выбран';
-    if (viewMode === 'edit' && targetPath) {
-      githubFallbackLink.href = `https://github.com/${config.repoOwner}/${config.repoName}/edit/${config.repoBranch}/${targetPath}`;
-      githubFallbackLink.hidden = false;
+    const articleUrl = mode === 'edit' && targetPath ? repoPathToArticleUrl(config.baseUrl, targetPath) : null;
+    if (articleUrl) {
+      backArticleLink.href = articleUrl;
+      backArticleLink.textContent = '← Вернуться к статье';
     } else {
-      githubFallbackLink.hidden = true;
+      backArticleLink.href = `${config.baseUrl}/`;
+      backArticleLink.textContent = '← На главную вики';
     }
-    modeHistoryBtn.disabled = !currentEditPath;
   };
 
   let previewTimer: number | undefined;
@@ -588,7 +269,7 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
       const heading = titleEl.value.trim()
         ? `<h1>${escapeHtml(titleEl.value.trim())}</h1>`
         : '';
-      previewEl.innerHTML = heading + renderMarkdownPreview(bodyEl.value);
+      previewEl.innerHTML = heading + renderMarkdownToHtml(bodyEl.value);
       void renderMermaidIn(previewEl);
     }, 120);
   };
@@ -609,220 +290,13 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
     );
   };
 
-  const applyRawToEditor = (rawContent: string) => {
-    const parsed = parseMarkdownFile(rawContent);
-    titleEl.value = parsed.fm.title;
-    descEl.value = parsed.fm.description;
-    statusEl.value = parsed.fm.status;
-    sourceEl.value = parsed.fm.source;
-    orderEl.value = parsed.fm.sidebarOrder;
-    extraFrontmatterLines = parsed.fm.extraLines;
-    bodyEl.value = parsed.body;
-    schedulePreview();
-  };
+  const setMode = (nextMode: 'edit' | 'create') => {
+    mode = nextMode;
+    modeEditBtn.setAttribute('aria-pressed', String(mode === 'edit'));
+    modeNewBtn.setAttribute('aria-pressed', String(mode === 'create'));
+    createFieldsEl.hidden = mode !== 'create';
 
-  const renderSelectedRevision = () => {
-    if (!selectedRevisionRaw) return;
-    if (historyViewTab === 'preview') {
-      historyPreviewEl.hidden = false;
-      historyDiffEl.hidden = true;
-      const parsed = parseMarkdownFile(selectedRevisionRaw);
-      const heading = parsed.fm.title ? `<h1>${escapeHtml(parsed.fm.title)}</h1>` : '';
-      historyPreviewEl.innerHTML = heading + renderMarkdownPreview(parsed.body);
-      void renderMermaidIn(historyPreviewEl);
-    } else {
-      historyPreviewEl.hidden = true;
-      historyDiffEl.hidden = false;
-      historyDiffEl.innerHTML = buildLineDiffHtml(selectedRevisionRaw, currentMainRaw);
-    }
-  };
-
-  const fetchFileAtRef = async (filePath: string, ref?: string): Promise<string> => {
-    if (config.apiUrl) {
-      const qs = new URLSearchParams({ path: filePath });
-      if (ref) qs.set('ref', ref);
-      const res = await fetch(`${config.apiUrl}/api/file?${qs.toString()}`);
-      const data = (await res.json()) as { ok?: boolean; content?: string; error?: string };
-      if (!res.ok || !data.ok) {
-        throw new Error(data.error || `HTTP ${res.status}`);
-      }
-      return data.content ?? '';
-    }
-    const targetRef = ref || config.repoBranch;
-    const rawUrl = `https://raw.githubusercontent.com/${config.repoOwner}/${config.repoName}/${encodeURIComponent(targetRef)}/${filePath}`;
-    const res = await fetch(rawUrl);
-    if (!res.ok) throw new Error(`Не удалось загрузить файл с GitHub (${res.status}).`);
-    return res.text();
-  };
-
-  const selectRevision = async (opts: {
-    ref: string;
-    label: string;
-    htmlUrl: string;
-    buttonEl: HTMLButtonElement;
-  }) => {
-    historyListEl
-      .querySelectorAll<HTMLButtonElement>('.ed-rev-item')
-      .forEach((btn) => btn.removeAttribute('aria-current'));
-    opts.buttonEl.setAttribute('aria-current', 'true');
-
-    historyViewerTitleEl.textContent = `Загрузка ${opts.label}…`;
-    historyRestoreBtn.disabled = true;
-    historyGithubLink.href = opts.htmlUrl;
-    historyGithubLink.hidden = !opts.htmlUrl;
-
-    try {
-      selectedRevisionRaw = await fetchFileAtRef(currentEditPath, opts.ref);
-      selectedRevisionLabel = opts.label;
-      historyViewerTitleEl.textContent = opts.label;
-      historyRestoreBtn.disabled = false;
-      renderSelectedRevision();
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Ошибка загрузки ревизии.';
-      historyViewerTitleEl.textContent = `Ошибка: ${msg}`;
-    }
-  };
-
-  const loadHistory = async (): Promise<void> => {
-    if (!currentEditPath) {
-      historyListEl.innerHTML = `<span style="color: var(--ed-muted); font-size: 0.9rem;">Сначала откройте существующую статью из вики.</span>`;
-      return;
-    }
-
-    historyListEl.innerHTML = `<span style="color: var(--ed-muted); font-size: 0.9rem;">Загрузка истории версий…</span>`;
-    let commits: CommitItem[] = [];
-    let openPrs: OpenPrItem[] = [];
-
-    try {
-      if (config.apiUrl) {
-        const res = await fetch(
-          `${config.apiUrl}/api/history?path=${encodeURIComponent(currentEditPath)}`,
-        );
-        const data = (await res.json()) as {
-          ok?: boolean;
-          commits?: CommitItem[];
-          openPrs?: OpenPrItem[];
-          error?: string;
-        };
-        if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
-        commits = data.commits ?? [];
-        openPrs = data.openPrs ?? [];
-      } else {
-        const ghRes = await fetch(
-          `https://api.github.com/repos/${config.repoOwner}/${config.repoName}/commits?path=${encodeURIComponent(currentEditPath)}&sha=${encodeURIComponent(config.repoBranch)}&per_page=25`,
-        );
-        if (!ghRes.ok) throw new Error(`GitHub API вернул ${ghRes.status}`);
-        const raw = (await ghRes.json()) as Array<{
-          sha: string;
-          html_url: string;
-          commit: { message: string; author?: { name?: string; date?: string } };
-          author?: { login?: string; avatar_url?: string } | null;
-        }>;
-        commits = raw.map((c) => ({
-          sha: c.sha,
-          shortSha: c.sha.slice(0, 7),
-          message: c.commit.message.split('\n')[0],
-          date: c.commit.author?.date ?? '',
-          authorLogin: c.author?.login ?? null,
-          authorName: c.commit.author?.name ?? c.author?.login ?? 'unknown',
-          authorAvatar: c.author?.avatar_url ?? null,
-          htmlUrl: c.html_url,
-        }));
-      }
-
-      historyListEl.innerHTML = '';
-
-      if (openPrs.length > 0) {
-        const groupTitle = document.createElement('div');
-        groupTitle.className = 'ed-history-group-title';
-        groupTitle.textContent = `Открытые ветки / PR (${openPrs.length})`;
-        historyListEl.appendChild(groupTitle);
-
-        for (const pr of openPrs) {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'ed-rev-item';
-          btn.innerHTML = `
-            <div class="ed-rev-title">${escapeHtml(pr.title)}</div>
-            <div class="ed-rev-meta">
-              <span class="ed-rev-badge ed-rev-badge--pr">PR #${pr.number}</span>
-              <span>@${escapeHtml(pr.author)}</span>
-              <span>${escapeHtml(formatDateRu(pr.createdAt))}</span>
-            </div>
-          `;
-          btn.addEventListener('click', () => {
-            void selectRevision({
-              ref: pr.headSha,
-              label: `PR #${pr.number} (${pr.branch})`,
-              htmlUrl: pr.htmlUrl,
-              buttonEl: btn,
-            });
-          });
-          historyListEl.appendChild(btn);
-        }
-      }
-
-      const commitsTitle = document.createElement('div');
-      commitsTitle.className = 'ed-history-group-title';
-      commitsTitle.textContent = `История версий (${commits.length})`;
-      historyListEl.appendChild(commitsTitle);
-
-      if (commits.length === 0) {
-        const empty = document.createElement('div');
-        empty.style.color = 'var(--ed-muted)';
-        empty.style.fontSize = '0.88rem';
-        empty.textContent = 'Коммитов по этому файлу пока нет.';
-        historyListEl.appendChild(empty);
-        return;
-      }
-
-      let firstBtn: HTMLButtonElement | null = null;
-      commits.forEach((c, idx) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'ed-rev-item';
-        const who = c.authorLogin ? `@${c.authorLogin}` : c.authorName;
-        const currentTag = idx === 0 ? ' · текущая' : '';
-        btn.innerHTML = `
-          <div class="ed-rev-title">${escapeHtml(c.message)}</div>
-          <div class="ed-rev-meta">
-            <span class="ed-rev-badge">${escapeHtml(c.shortSha)}${currentTag}</span>
-            <span>${escapeHtml(who)}</span>
-            <span>${escapeHtml(formatDateRu(c.date))}</span>
-          </div>
-        `;
-        btn.addEventListener('click', () => {
-          void selectRevision({
-            ref: c.sha,
-            label: `${c.shortSha} (${who})`,
-            htmlUrl: c.htmlUrl,
-            buttonEl: btn,
-          });
-        });
-        historyListEl.appendChild(btn);
-        if (idx === 0) firstBtn = btn;
-      });
-
-      if (firstBtn) {
-        (firstBtn as HTMLButtonElement).click();
-      }
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Ошибка загрузки истории.';
-      historyListEl.innerHTML = `<span style="color: var(--ed-danger); font-size: 0.9rem;">${escapeHtml(msg)}</span>`;
-    }
-  };
-
-  const setViewMode = (nextMode: 'edit' | 'history' | 'create') => {
-    viewMode = nextMode;
-    modeEditBtn.setAttribute('aria-pressed', String(viewMode === 'edit'));
-    modeHistoryBtn.setAttribute('aria-pressed', String(viewMode === 'history'));
-    modeNewBtn.setAttribute('aria-pressed', String(viewMode === 'create'));
-
-    historySectionEl.hidden = viewMode !== 'history';
-    editorSectionEl.hidden = viewMode === 'history';
-    createFieldsEl.hidden = viewMode !== 'create';
-
-    if (viewMode === 'create' && !bodyEl.value.trim()) {
+    if (mode === 'create' && !bodyEl.value.trim()) {
       const isIndex = kindSelectEl.value === 'index';
       titleEl.value = isIndex ? 'Новый предмет' : 'Лекция 1. Название темы';
       descEl.value = '';
@@ -832,10 +306,6 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
       extraFrontmatterLines = [];
       bodyEl.value = isIndex ? DEFAULT_COURSE_BODY : DEFAULT_LECTURE_BODY;
       schedulePreview();
-    }
-
-    if (viewMode === 'history') {
-      void loadHistory();
     }
     updatePathUI();
   };
@@ -862,21 +332,58 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
     }
   };
 
-  const loadExistingFile = async (filePath: string, openHistory = false): Promise<void> => {
+  const fetchFileAtRef = async (filePath: string, ref?: string): Promise<string> => {
+    if (config.apiUrl) {
+      const qs = new URLSearchParams({ path: filePath });
+      if (ref) qs.set('ref', ref);
+      const res = await fetch(`${config.apiUrl}/api/file?${qs.toString()}`);
+      const data = (await res.json()) as { ok?: boolean; content?: string; error?: string };
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || `HTTP ${res.status}`);
+      }
+      return data.content ?? '';
+    }
+    const targetRef = ref || config.repoBranch;
+    const rawUrl = `https://raw.githubusercontent.com/${config.repoOwner}/${config.repoName}/${encodeURIComponent(targetRef)}/${filePath}`;
+    const res = await fetch(rawUrl);
+    if (!res.ok) throw new Error(`Не удалось загрузить файл с GitHub (${res.status}).`);
+    return res.text();
+  };
+
+  const loadExistingFile = async (filePath: string, ref?: string): Promise<void> => {
     currentEditPath = filePath;
-    setViewMode(openHistory ? 'history' : 'edit');
-    setBanner('info', `Загружаю <code>${escapeHtml(filePath)}</code>…`);
+    setMode('edit');
+    setBanner(
+      'info',
+      ref
+        ? `Загружаю версию <code>${escapeHtml(ref.slice(0, 7))}</code> файла <code>${escapeHtml(filePath)}</code>…`
+        : `Загружаю <code>${escapeHtml(filePath)}</code>…`,
+    );
 
     try {
-      currentMainRaw = await fetchFileAtRef(filePath);
-      applyRawToEditor(currentMainRaw);
+      const rawContent = await fetchFileAtRef(filePath, ref);
+      const parsed = parseMarkdownFile(rawContent);
+      titleEl.value = parsed.fm.title;
+      descEl.value = parsed.fm.description;
+      statusEl.value = parsed.fm.status;
+      sourceEl.value = parsed.fm.source;
+      orderEl.value = parsed.fm.sidebarOrder;
+      extraFrontmatterLines = parsed.fm.extraLines;
+      bodyEl.value = parsed.body;
+      schedulePreview();
 
-      if (config.apiUrl) {
+      if (ref) {
+        summaryEl.value = `Откат к версии ${ref.slice(0, 7)}`;
+        setBanner(
+          'info',
+          `В редактор загружена историческая версия <code>${escapeHtml(ref.slice(0, 7))}</code>. Проверьте текст и сохраните, чтобы восстановить её.`,
+        );
+      } else if (config.apiUrl) {
         clearBanner();
       } else {
         setBanner(
           'warn',
-          'URL бэкенд-воркера (<code>PUBLIC_WIKI_API_URL</code>) ещё не подключён — можно редактировать, смотреть историю версий и копировать Markdown, а для сохранения в GitHub задеплойте <code>worker/</code>.',
+          'URL бэкенд-воркера (<code>PUBLIC_WIKI_API_URL</code>) ещё не подключён — доступно превью и копирование Markdown.',
         );
       }
     } catch (err) {
@@ -914,10 +421,6 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
     if (!config.apiUrl) {
       apiReady = false;
       updateSubmitButtonState();
-      setBanner(
-        'warn',
-        'Бэкенд-воркер ещё не подключён (переменная <code>PUBLIC_WIKI_API_URL</code> пуста). Превью и история версий работают, а для отправки правок задеплойте <code>worker/</code>.',
-      );
       return;
     }
 
@@ -935,10 +438,7 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
       if (!health.ok || !health.configured) {
         apiReady = false;
         updateSubmitButtonState();
-        setBanner(
-          'warn',
-          'Воркер отвечает, но в нём ещё не задан секрет <code>GITHUB_TOKEN</code>.',
-        );
+        setBanner('warn', 'Воркер отвечает, но не настроен секрет <code>GITHUB_TOKEN</code>.');
         return;
       }
 
@@ -986,16 +486,22 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
       updateSubmitButtonState();
       setBanner(
         'error',
-        `Не удалось связаться с воркером <code>${escapeHtml(config.apiUrl)}</code>. Проверьте, что он задеплоен и разрешает CORS для этого домена.`,
+        `Не удалось связаться с воркером <code>${escapeHtml(config.apiUrl)}</code>.`,
       );
     }
   };
 
-  // Обработчики UI
-  themeBtn.addEventListener('click', () => {
-    toggleTheme();
-    schedulePreview();
-    renderSelectedRevision();
+  // Реагируем на переключение темы в шапке Starlight (перерисовка Mermaid в превью)
+  let currentTheme = document.documentElement.dataset.theme;
+  new MutationObserver(() => {
+    const nextTheme = document.documentElement.dataset.theme;
+    if (nextTheme !== currentTheme) {
+      currentTheme = nextTheme;
+      schedulePreview();
+    }
+  }).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-theme'],
   });
 
   githubLoginBtn.addEventListener('click', () => {
@@ -1011,35 +517,10 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
     updateAuthUI();
   });
 
-  modeEditBtn.addEventListener('click', () => setViewMode('edit'));
-  modeHistoryBtn.addEventListener('click', () => setViewMode('history'));
+  modeEditBtn.addEventListener('click', () => setMode('edit'));
   modeNewBtn.addEventListener('click', () => {
     bodyEl.value = '';
-    setViewMode('create');
-  });
-
-  historyRefreshBtn.addEventListener('click', () => void loadHistory());
-  historyViewPreviewBtn.addEventListener('click', () => {
-    historyViewTab = 'preview';
-    historyViewPreviewBtn.setAttribute('aria-pressed', 'true');
-    historyViewDiffBtn.setAttribute('aria-pressed', 'false');
-    renderSelectedRevision();
-  });
-  historyViewDiffBtn.addEventListener('click', () => {
-    historyViewTab = 'diff';
-    historyViewPreviewBtn.setAttribute('aria-pressed', 'false');
-    historyViewDiffBtn.setAttribute('aria-pressed', 'true');
-    renderSelectedRevision();
-  });
-  historyRestoreBtn.addEventListener('click', () => {
-    if (!selectedRevisionRaw) return;
-    applyRawToEditor(selectedRevisionRaw);
-    summaryEl.value = `Откат к версии ${selectedRevisionLabel}`;
-    setViewMode('edit');
-    setBanner(
-      'info',
-      `Загружена версия <code>${escapeHtml(selectedRevisionLabel)}</code>. Проверьте текст и нажмите «${escapeHtml(submitBtn.textContent ?? 'Сохранить')}», чтобы применить её.`,
-    );
+    setMode('create');
   });
 
   subjectSelectEl.addEventListener('change', () => {
@@ -1119,7 +600,7 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
   submitBtn.addEventListener('click', async () => {
     if (!apiReady) return;
     if (oauthEnabled && !currentUser) {
-      setBanner('error', 'Сначала войдите через GitHub в правом верхнем углу.');
+      setBanner('error', 'Сначала войдите через GitHub.');
       return;
     }
 
@@ -1162,7 +643,7 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
         method: 'POST',
         headers,
         body: JSON.stringify({
-          mode: viewMode === 'create' ? 'create' : 'edit',
+          mode,
           path: targetPath,
           content: fullMarkdown,
           author: authorEl.value.trim(),
@@ -1185,39 +666,39 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
       }
 
       if (data.commitMode === 'direct') {
-        currentMainRaw = fullMarkdown;
         const commitLink = data.commitUrl
           ? `<a href="${escapeHtml(data.commitUrl)}" target="_blank" rel="noopener noreferrer">коммит ${escapeHtml((data.commitSha ?? '').slice(0, 7))}</a>`
           : 'новую версию';
+        const articleUrl = repoPathToArticleUrl(config.baseUrl, targetPath);
+        const backPart = articleUrl
+          ? ` <a href="${escapeHtml(articleUrl)}">Открыть статью →</a>`
+          : '';
         setBanner(
           'success',
-          `Статья обновлена (${commitLink})! Прошлая версия сохранена в «История версий», а сайт пересоберётся за ~30 секунд.`,
+          `Статья обновлена (${commitLink})! Сайт пересоберётся за ~30 секунд, а прошлую версию всегда можно открыть в «История версий» на странице статьи.${backPart}`,
         );
       } else {
         const prLink = data.prUrl
           ? `<a href="${escapeHtml(data.prUrl)}" target="_blank" rel="noopener noreferrer">Pull Request #${data.prNumber ?? ''}</a>`
           : 'Pull Request';
-        setBanner(
-          'success',
-          `Готово! Создана ветка и ${prLink}. Новую версию можно посмотреть в «История версий» (раздел открытых веток).`,
-        );
+        setBanner('success', `Готово! Открыт ${prLink}.`);
       }
       summaryEl.value = '';
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Не удалось отправить правку.';
+      const msg = err instanceof Error ? err.message : 'Не удалось сохранить изменения.';
       setBanner('error', escapeHtml(msg));
     } finally {
       updateSubmitButtonState();
     }
   });
 
-  // Инициализация состояния по query-параметрам
   await loadSubjects();
   await checkWorkerHealth();
 
   const params = new URLSearchParams(window.location.search);
   const queryPath = params.get('path')?.trim() ?? '';
   const queryMode = params.get('mode')?.trim() ?? '';
+  const queryRef = params.get('ref')?.trim() ?? '';
   const querySubject = params.get('subject')?.trim() ?? '';
 
   if (querySubject && Array.from(subjectSelectEl.options).some((o) => o.value === querySubject)) {
@@ -1225,8 +706,8 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
   }
 
   if (queryMode === 'new' || !queryPath) {
-    setViewMode('create');
+    setMode('create');
   } else {
-    await loadExistingFile(queryPath, queryMode === 'history');
+    await loadExistingFile(queryPath, queryRef || undefined);
   }
 }

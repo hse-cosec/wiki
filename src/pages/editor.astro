@@ -1,5 +1,5 @@
 ---
-import 'katex/dist/katex.min.css';
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import '../styles/editor.css';
 
 const baseUrl = import.meta.env.BASE_URL.replace(/\/+$/, '');
@@ -16,33 +16,30 @@ const editorConfig = {
 };
 ---
 
-<!doctype html>
-<html lang="ru">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Редактор и история версий — Учебная вики</title>
-  </head>
-  <body data-pagefind-ignore>
-    <header class="ed-header">
-      <div class="ed-header-left">
-        <a class="ed-back" href={`${baseUrl}/`}>← На главную вики</a>
-        <h1 class="ed-heading">Редактор конспектов</h1>
-      </div>
-
-      <div class="ed-actions">
+<StarlightPage
+  frontmatter={{
+    title: 'Редактор конспектов',
+    description: 'Встроенный редактор Markdown с живым превью KaTeX и Mermaid.',
+    template: 'splash',
+    editUrl: false,
+    pagefind: false,
+  }}
+>
+  <div class="ed-shell ed-page-override not-content" data-pagefind-ignore>
+    <div class="ed-topbar">
+      <div class="ed-topbar-left">
+        <a id="back-article-link" class="ed-btn" href={`${baseUrl}/`}>← На главную вики</a>
         <div class="ed-mode-switch" role="group" aria-label="Режим редактора">
           <button type="button" id="mode-edit-btn" class="ed-mode-btn" aria-pressed="true">
-            Правка
-          </button>
-          <button type="button" id="mode-history-btn" class="ed-mode-btn" aria-pressed="false">
-            История версий
+            Правка статьи
           </button>
           <button type="button" id="mode-new-btn" class="ed-mode-btn" aria-pressed="false">
             Новый конспект
           </button>
         </div>
+      </div>
 
+      <div class="ed-topbar-right">
         <div id="auth-box" class="ed-auth-box" hidden>
           <button type="button" id="github-login-btn" class="ed-btn ed-btn--primary" hidden>
             Войти через GitHub
@@ -55,226 +52,180 @@ const editorConfig = {
             Выйти
           </button>
         </div>
+      </div>
+    </div>
 
-        <button type="button" id="theme-toggle-btn" class="ed-tool-btn" title="Переключить тему">
-          Тема
+    <div id="ed-banner" class="ed-banner" hidden></div>
+
+    <section class="ed-card">
+      <div id="create-fields" class="ed-grid" style="margin-bottom: 0.75rem;" hidden>
+        <div class="ed-field">
+          <label for="subject-select">Предмет</label>
+          <select id="subject-select" class="ed-select">
+            <option value="__new__">+ Новый предмет…</option>
+          </select>
+        </div>
+        <div class="ed-field" id="new-subject-wrap" hidden>
+          <label for="new-subject-input">Папка предмета (латиница, kebab-case)</label>
+          <input
+            id="new-subject-input"
+            class="ed-input"
+            type="text"
+            placeholder="например: linear-algebra"
+          />
+        </div>
+        <div class="ed-field">
+          <label for="kind-select">Раздел</label>
+          <select id="kind-select" class="ed-select">
+            <option value="lectures">Лекция (lectures/)</option>
+            <option value="practices">Практика (practices/)</option>
+            <option value="index">Главная страница предмета (index.md)</option>
+          </select>
+        </div>
+        <div class="ed-field" id="filename-wrap">
+          <label for="filename-input">Имя файла (без .md)</label>
+          <input
+            id="filename-input"
+            class="ed-input"
+            type="text"
+            placeholder="например: 02-limits"
+            value="01-intro"
+          />
+        </div>
+      </div>
+
+      <div class="ed-grid">
+        <div class="ed-field">
+          <label for="fm-title">Заголовок (title) *</label>
+          <input
+            id="fm-title"
+            class="ed-input"
+            type="text"
+            placeholder="Лекция 1. Название темы"
+            required
+          />
+        </div>
+        <div class="ed-field">
+          <label for="fm-description">Краткое описание (для поиска)</label>
+          <input
+            id="fm-description"
+            class="ed-input"
+            type="text"
+            placeholder="1–2 предложения о содержании"
+          />
+        </div>
+        <div class="ed-field">
+          <label for="fm-status">Статус материала</label>
+          <select id="fm-status" class="ed-select">
+            <option value="AI-draft">AI-draft (черновик)</option>
+            <option value="Verified">Verified (проверено)</option>
+            <option value="">Не указывать</option>
+          </select>
+        </div>
+        <div class="ed-field">
+          <label for="fm-source">Источник</label>
+          <input
+            id="fm-source"
+            class="ed-input"
+            type="text"
+            placeholder="Слайды лекции / ссылка"
+          />
+        </div>
+        <div class="ed-field">
+          <label for="fm-order">Порядок в меню (число)</label>
+          <input id="fm-order" class="ed-input" type="number" min="1" placeholder="1" />
+        </div>
+      </div>
+
+      <div class="ed-path-preview">
+        Файл в репозитории: <code id="target-path-code">…</code>
+      </div>
+    </section>
+
+    <div class="ed-mobile-tabs">
+      <button type="button" id="tab-edit" class="ed-btn" aria-pressed="true">Редактор</button>
+      <button type="button" id="tab-preview" class="ed-btn" aria-pressed="false">Превью</button>
+    </div>
+
+    <section id="ed-workspace" class="ed-workspace" data-tab="edit">
+      <div class="ed-pane ed-pane--edit">
+        <div class="ed-toolbar">
+          <span class="ed-pane-title">Markdown</span>
+          <button type="button" class="ed-tool-btn" data-insert="h2">H2</button>
+          <button type="button" class="ed-tool-btn" data-insert="bold">B</button>
+          <button type="button" class="ed-tool-btn" data-insert="italic">I</button>
+          <button type="button" class="ed-tool-btn" data-insert="inline-math">$…$</button>
+          <button type="button" class="ed-tool-btn" data-insert="block-math">$$…$$</button>
+          <button type="button" class="ed-tool-btn" data-insert="note">:::note</button>
+          <button type="button" class="ed-tool-btn" data-insert="details">Спойлер</button>
+          <button type="button" class="ed-tool-btn" data-insert="mermaid">Mermaid</button>
+        </div>
+        <textarea
+          id="md-body"
+          class="ed-textarea"
+          spellcheck="true"
+          placeholder="Пишите конспект в обычном Markdown…"
+        ></textarea>
+      </div>
+
+      <div class="ed-pane ed-pane--preview">
+        <div class="ed-toolbar">
+          <span class="ed-pane-title">Живое превью (KaTeX + Mermaid)</span>
+        </div>
+        <div id="md-preview" class="ed-preview sl-markdown-content"></div>
+      </div>
+    </section>
+
+    <section class="ed-card">
+      <div class="ed-submit-row">
+        <div class="ed-field" id="author-field-wrap">
+          <label for="submit-author">Кто вы (имя или @telegram, опционально)</label>
+          <input
+            id="submit-author"
+            class="ed-input"
+            type="text"
+            placeholder="Например: Иван П. / @ivan"
+          />
+        </div>
+        <div class="ed-field">
+          <label for="submit-summary">Что изменили / добавили *</label>
+          <input
+            id="submit-summary"
+            class="ed-input"
+            type="text"
+            placeholder="Исправлена формула предела / добавлена лекция 2"
+            required
+          />
+        </div>
+        <div class="ed-field" id="passphrase-wrap" hidden>
+          <label for="submit-passphrase">Код доступа *</label>
+          <input id="submit-passphrase" class="ed-input" type="password" placeholder="Код потока" />
+        </div>
+      </div>
+
+      <div id="turnstile-wrap" style="margin-top: 0.75rem;" hidden></div>
+
+      <div class="ed-actions" style="margin-top: 0.9rem;">
+        <button type="button" id="submit-btn" class="ed-btn ed-btn--primary">
+          Сохранить новую версию
         </button>
+        <button type="button" id="copy-btn" class="ed-btn">Скопировать Markdown</button>
       </div>
-    </header>
+    </section>
+  </div>
 
-    <main class="ed-container">
-      <div id="ed-banner" class="ed-banner" hidden></div>
+  <script id="editor-config" type="application/json" set:html={JSON.stringify(editorConfig)} />
+  <script>
+    import { mountEditor } from '../scripts/editor';
+    const el = document.getElementById('editor-config');
+    if (el?.textContent) {
+      void mountEditor(JSON.parse(el.textContent));
+    }
+  </script>
+</StarlightPage>
 
-      <!-- Раздел истории версий и веток -->
-      <section id="history-section" class="ed-history-layout" hidden>
-        <div class="ed-pane">
-          <div class="ed-toolbar">
-            <span class="ed-pane-title">Версии и ветки</span>
-            <button type="button" id="history-refresh-btn" class="ed-tool-btn">Обновить</button>
-          </div>
-          <div id="history-list" class="ed-history-list">
-            <span style="color: var(--ed-muted); font-size: 0.9rem;">Загрузка истории…</span>
-          </div>
-        </div>
-
-        <div class="ed-pane">
-          <div class="ed-toolbar">
-            <span id="history-viewer-title" class="ed-pane-title">Выберите версию слева</span>
-            <button type="button" id="history-view-preview-btn" class="ed-tool-btn" aria-pressed="true">
-              Превью
-            </button>
-            <button type="button" id="history-view-diff-btn" class="ed-tool-btn" aria-pressed="false">
-              Diff с текущей
-            </button>
-            <button type="button" id="history-restore-btn" class="ed-btn ed-btn--primary" style="padding: 0.25rem 0.65rem; font-size: 0.8rem;" disabled>
-              Загрузить в редактор
-            </button>
-            <a id="history-github-link" class="ed-tool-btn" style="text-decoration: none;" target="_blank" rel="noopener noreferrer" hidden>
-              GitHub ↗
-            </a>
-          </div>
-          <div id="history-preview" class="ed-preview"></div>
-          <pre id="history-diff" class="ed-diff" hidden></pre>
-        </div>
-      </section>
-
-      <!-- Раздел редактирования / создания -->
-      <div id="editor-section" class="ed-editor-section" style="display: flex; flex-direction: column; gap: 1rem;">
-        <section class="ed-card">
-          <div id="create-fields" class="ed-grid" style="margin-bottom: 0.75rem;" hidden>
-            <div class="ed-field">
-              <label for="subject-select">Предмет</label>
-              <select id="subject-select" class="ed-select">
-                <option value="__new__">+ Новый предмет…</option>
-              </select>
-            </div>
-            <div class="ed-field" id="new-subject-wrap" hidden>
-              <label for="new-subject-input">Папка предмета (латиница, kebab-case)</label>
-              <input
-                id="new-subject-input"
-                class="ed-input"
-                type="text"
-                placeholder="например: linear-algebra"
-              />
-            </div>
-            <div class="ed-field">
-              <label for="kind-select">Раздел</label>
-              <select id="kind-select" class="ed-select">
-                <option value="lectures">Лекция (lectures/)</option>
-                <option value="practices">Практика (practices/)</option>
-                <option value="index">Главная страница предмета (index.md)</option>
-              </select>
-            </div>
-            <div class="ed-field" id="filename-wrap">
-              <label for="filename-input">Имя файла (без .md)</label>
-              <input
-                id="filename-input"
-                class="ed-input"
-                type="text"
-                placeholder="например: 02-limits"
-                value="01-intro"
-              />
-            </div>
-          </div>
-
-          <div class="ed-grid">
-            <div class="ed-field">
-              <label for="fm-title">Заголовок (title) *</label>
-              <input
-                id="fm-title"
-                class="ed-input"
-                type="text"
-                placeholder="Лекция 1. Название темы"
-                required
-              />
-            </div>
-            <div class="ed-field">
-              <label for="fm-description">Краткое описание (для поиска)</label>
-              <input
-                id="fm-description"
-                class="ed-input"
-                type="text"
-                placeholder="1–2 предложения о содержании"
-              />
-            </div>
-            <div class="ed-field">
-              <label for="fm-status">Статус материала</label>
-              <select id="fm-status" class="ed-select">
-                <option value="AI-draft">AI-draft (черновик)</option>
-                <option value="Verified">Verified (проверено)</option>
-                <option value="">Не указывать</option>
-              </select>
-            </div>
-            <div class="ed-field">
-              <label for="fm-source">Источник</label>
-              <input
-                id="fm-source"
-                class="ed-input"
-                type="text"
-                placeholder="Слайды лекции / ссылка"
-              />
-            </div>
-            <div class="ed-field">
-              <label for="fm-order">Порядок в меню (число)</label>
-              <input id="fm-order" class="ed-input" type="number" min="1" placeholder="1" />
-            </div>
-          </div>
-
-          <div class="ed-path-preview">
-            Файл в репозитории: <code id="target-path-code">…</code>
-          </div>
-        </section>
-
-        <div class="ed-mobile-tabs">
-          <button type="button" id="tab-edit" class="ed-btn" aria-pressed="true">Редактор</button>
-          <button type="button" id="tab-preview" class="ed-btn" aria-pressed="false">Превью</button>
-        </div>
-
-        <section id="ed-workspace" class="ed-workspace" data-tab="edit">
-          <div class="ed-pane ed-pane--edit">
-            <div class="ed-toolbar">
-              <span class="ed-pane-title">Markdown</span>
-              <button type="button" class="ed-tool-btn" data-insert="h2">H2</button>
-              <button type="button" class="ed-tool-btn" data-insert="bold">B</button>
-              <button type="button" class="ed-tool-btn" data-insert="italic">I</button>
-              <button type="button" class="ed-tool-btn" data-insert="inline-math">$…$</button>
-              <button type="button" class="ed-tool-btn" data-insert="block-math">$$…$$</button>
-              <button type="button" class="ed-tool-btn" data-insert="note">:::note</button>
-              <button type="button" class="ed-tool-btn" data-insert="details">Спойлер</button>
-              <button type="button" class="ed-tool-btn" data-insert="mermaid">Mermaid</button>
-            </div>
-            <textarea
-              id="md-body"
-              class="ed-textarea"
-              spellcheck="true"
-              placeholder="Пишите конспект в обычном Markdown…"
-            ></textarea>
-          </div>
-
-          <div class="ed-pane ed-pane--preview">
-            <div class="ed-toolbar">
-              <span class="ed-pane-title">Живое превью (KaTeX + Mermaid)</span>
-            </div>
-            <div id="md-preview" class="ed-preview"></div>
-          </div>
-        </section>
-
-        <section class="ed-card">
-          <div class="ed-submit-row">
-            <div class="ed-field" id="author-field-wrap">
-              <label for="submit-author">Кто вы (имя или @telegram, опционально)</label>
-              <input
-                id="submit-author"
-                class="ed-input"
-                type="text"
-                placeholder="Например: Иван П. / @ivan"
-              />
-            </div>
-            <div class="ed-field">
-              <label for="submit-summary">Что изменили / добавили *</label>
-              <input
-                id="submit-summary"
-                class="ed-input"
-                type="text"
-                placeholder="Исправлена формула предела / добавлена лекция 2"
-                required
-              />
-            </div>
-            <div class="ed-field" id="passphrase-wrap" hidden>
-              <label for="submit-passphrase">Код доступа *</label>
-              <input id="submit-passphrase" class="ed-input" type="password" placeholder="Код потока" />
-            </div>
-          </div>
-
-          <div id="turnstile-wrap" style="margin-top: 0.75rem;" hidden></div>
-
-          <div class="ed-actions" style="margin-top: 0.9rem;">
-            <button type="button" id="submit-btn" class="ed-btn ed-btn--primary">
-              Отправить правку (PR)
-            </button>
-            <button type="button" id="copy-btn" class="ed-btn">Скопировать Markdown</button>
-            <a
-              id="github-fallback-link"
-              class="ed-btn"
-              style="text-decoration: none;"
-              target="_blank"
-              rel="noopener noreferrer"
-              hidden
-            >
-              Открыть на GitHub
-            </a>
-          </div>
-        </section>
-      </div>
-    </main>
-
-    <script id="editor-config" type="application/json" set:html={JSON.stringify(editorConfig)} />
-    <script>
-      import { mountEditor } from '../scripts/editor';
-      const el = document.getElementById('editor-config');
-      if (el?.textContent) {
-        void mountEditor(JSON.parse(el.textContent));
-      }
-    </script>
-  </body>
-</html>
+<style is:global>
+  :has(.ed-page-override) {
+    --sl-content-width: 90rem;
+  }
+</style>

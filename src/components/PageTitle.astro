@@ -7,6 +7,7 @@ const { status, source } = entry.data;
 const isSourceUrl = typeof source === 'string' && /^https?:\/\//i.test(source);
 
 const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
+const apiUrl = (import.meta.env.PUBLIC_WIKI_API_URL ?? '').trim().replace(/\/+$/, '');
 const isSubjectDoc = entry.id.startsWith('subjects/');
 const markdownHref = isSubjectDoc ? `${base}/${entry.id}.md` : null;
 const subjectIndexMatch = entry.id.match(/^subjects\/([^/]+)$/);
@@ -17,13 +18,10 @@ const repoFilePath = entry.filePath ?? `src/content/docs/${entry.id}.md`;
 const editorHref = isSubjectDoc
   ? `${base}/editor/?path=${encodeURIComponent(repoFilePath)}`
   : null;
-const historyHref = isSubjectDoc
-  ? `${base}/editor/?path=${encodeURIComponent(repoFilePath)}&mode=history`
-  : null;
 ---
 
 <Default />
-{(status || source || markdownHref) && (
+{(status || source || isSubjectDoc) && (
   <div class="doc-meta">
     {status === 'Verified' && <Badge text="Verified" variant="success" />}
     {status === 'AI-draft' && <Badge text="AI-draft" variant="caution" />}
@@ -37,28 +35,73 @@ const historyHref = isSubjectDoc
         )}
       </span>
     )}
-    {markdownHref && (
-      <span class="doc-meta-links">
+    {isSubjectDoc && (
+      <div class="doc-meta-links">
+        <div
+          id="article-versions-root"
+          class="wiki-ver-root"
+          data-repo-path={repoFilePath}
+          data-api-url={apiUrl}
+          data-base-url={base}
+        >
+          <button
+            type="button"
+            id="versions-toggle-btn"
+            class="wiki-ver-trigger"
+            aria-expanded="false"
+            aria-controls="versions-panel"
+          >
+            История версий ▾
+          </button>
+          <div id="versions-panel" class="wiki-ver-panel" hidden>
+            <div id="versions-list" class="wiki-ver-list"></div>
+          </div>
+        </div>
         {editorHref && (
           <>
-            <a href={editorHref} title="Редактировать статью прямо в браузере">Редактировать</a>
-            {' · '}
+            <span class="doc-meta-sep" aria-hidden="true">·</span>
+            <a href={editorHref} title="Редактировать статью во встроенном редакторе">Редактировать</a>
           </>
         )}
-        {historyHref && (
+        {markdownHref && (
           <>
-            <a href={historyHref} title="Посмотреть прошлые версии, ветки и откатить изменения">История</a>
-            {' · '}
+            <span class="doc-meta-sep" aria-hidden="true">·</span>
+            <a href={markdownHref} title="Открыть страницу в чистом Markdown для AI-агента">.md</a>
           </>
         )}
-        <a href={markdownHref} title="Открыть страницу в чистом Markdown для AI-агента">Markdown (.md)</a>
         {subjectBundleHref && (
           <>
-            {' · '}
-            <a href={subjectBundleHref} title="Весь курс одним текстовым файлом для контекста AI-агента">Весь курс для AI (.txt)</a>
+            <span class="doc-meta-sep" aria-hidden="true">·</span>
+            <a href={subjectBundleHref} title="Весь курс одним текстовым файлом для AI-агента">Курс для AI (.txt)</a>
           </>
         )}
-      </span>
+      </div>
     )}
   </div>
+)}
+
+{isSubjectDoc && (
+  <div id="version-banner" class="wiki-ver-banner" hidden>
+    <span id="version-banner-text" class="wiki-ver-banner-text"></span>
+    <div class="wiki-ver-banner-actions">
+      <button type="button" id="version-diff-btn" class="wiki-ver-btn">
+        Сравнить с текущей (Diff)
+      </button>
+      <a id="version-restore-link" class="wiki-ver-btn wiki-ver-btn--primary" href={editorHref ?? '#'}>
+        Восстановить эту версию
+      </a>
+      <button type="button" id="version-current-btn" class="wiki-ver-btn">
+        Вернуться к текущей
+      </button>
+      <a id="version-github-link" class="wiki-ver-btn" target="_blank" rel="noopener noreferrer" hidden>
+        GitHub ↗
+      </a>
+    </div>
+  </div>
+)}
+
+{isSubjectDoc && (
+  <script>
+    import '../scripts/article-versions';
+  </script>
 )}
