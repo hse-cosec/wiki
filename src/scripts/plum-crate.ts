@@ -13,24 +13,29 @@ interface PlumSpec {
 }
 
 const PLUM_SPECS: PlumSpec[] = [
-  // Нижний слой в ящике (выглядывают между рейками и вылетают второй волной)
-  { pos: [-0.82, 0.14, -0.35], rot: [0.3, 0.5, 0.2], scale: 0.96, leaf: false, delay: 0.16, vx: -4.2, vy: 3.1, vz: 1.6, gravity: 4.8 },
-  { pos: [0.02, 0.12, -0.4], rot: [-0.2, 1.1, -0.3], scale: 1.0, leaf: false, delay: 0.2, vx: -0.6, vy: 3.8, vz: 2.1, gravity: 5.2 },
-  { pos: [0.84, 0.16, -0.32], rot: [0.25, -0.7, 0.35], scale: 0.95, leaf: false, delay: 0.18, vx: 3.2, vy: 3.2, vz: 1.5, gravity: 5.0 },
-  { pos: [-0.78, 0.18, 0.36], rot: [-0.3, 0.8, -0.25], scale: 0.98, leaf: false, delay: 0.14, vx: -5.1, vy: 2.6, vz: 2.4, gravity: 4.6 },
-  { pos: [0.05, 0.16, 0.38], rot: [0.15, -0.4, 0.2], scale: 1.02, leaf: false, delay: 0.22, vx: -1.8, vy: 3.4, vz: 2.6, gravity: 5.1 },
-  { pos: [0.82, 0.18, 0.34], rot: [0.2, 1.4, -0.15], scale: 0.94, leaf: false, delay: 0.15, vx: 2.8, vy: 2.9, vz: 2.2, gravity: 4.7 },
-  // Верхняя горка спелых слив — щедро выглядывают за края ящика и веером разлетаются при скролле
-  { pos: [-0.98, 0.72, 0.08], rot: [0.35, 0.6, -0.42], scale: 1.04, leaf: true, delay: 0.0, vx: -6.4, vy: 3.4, vz: 2.6, gravity: 5.0 },
-  { pos: [-0.52, 0.82, -0.05], rot: [0.25, 0.4, -0.24], scale: 1.1, leaf: true, delay: 0.01, vx: -4.8, vy: 4.2, vz: 3.1, gravity: 5.4 },
-  { pos: [0.16, 0.86, -0.1], rot: [-0.18, 0.9, 0.14], scale: 1.14, leaf: true, delay: 0.02, vx: -2.4, vy: 4.7, vz: 3.4, gravity: 5.8 },
-  { pos: [0.92, 0.74, 0.06], rot: [0.3, -0.8, 0.38], scale: 1.05, leaf: true, delay: 0.03, vx: 3.6, vy: 3.7, vz: 2.5, gravity: 5.1 },
-  { pos: [-0.18, 1.08, 0.22], rot: [0.12, -0.3, -0.12], scale: 1.16, leaf: true, delay: 0.01, vx: -3.6, vy: 5.0, vz: 3.6, gravity: 6.0 },
-  { pos: [0.54, 0.98, 0.2], rot: [-0.24, 1.3, 0.24], scale: 1.08, leaf: true, delay: 0.04, vx: 1.6, vy: 4.4, vz: 3.2, gravity: 5.6 },
-  { pos: [0.1, 0.7, 0.46], rot: [0.4, -0.6, -0.08], scale: 1.04, leaf: true, delay: 0.07, vx: -1.4, vy: 3.9, vz: 3.8, gravity: 5.5 },
-  { pos: [-0.46, 0.72, -0.44], rot: [-0.3, 1.7, -0.22], scale: 0.98, leaf: false, delay: 0.09, vx: -5.4, vy: 4.0, vz: 1.2, gravity: 5.3 },
-  { pos: [0.58, 0.72, -0.42], rot: [0.18, -1.2, 0.26], scale: 1.0, leaf: true, delay: 0.1, vx: 2.4, vy: 3.6, vz: 1.6, gravity: 5.0 },
+  // Нижний слой — строго внутри внутренних стенок ящика (|x|+r < 1.18, |z|+r < 0.82)
+  { pos: [-0.72, 0.08, -0.34], rot: [0.22, 0.5, 0.14], scale: 0.96, leaf: false, delay: 0.18, vx: -3.6, vy: 5.2, vz: 0.9, gravity: 4.0 },
+  { pos: [0.0, 0.06, -0.36], rot: [-0.18, 1.1, -0.2], scale: 0.98, leaf: false, delay: 0.22, vx: -0.5, vy: 5.6, vz: 1.1, gravity: 4.2 },
+  { pos: [0.72, 0.08, -0.32], rot: [0.2, -0.7, 0.22], scale: 0.95, leaf: false, delay: 0.2, vx: 3.1, vy: 5.3, vz: 0.8, gravity: 4.1 },
+  { pos: [-0.7, 0.1, 0.34], rot: [-0.22, 0.8, -0.18], scale: 0.96, leaf: false, delay: 0.16, vx: -4.2, vy: 5.0, vz: 1.4, gravity: 3.9 },
+  { pos: [0.02, 0.08, 0.36], rot: [0.14, -0.4, 0.15], scale: 0.98, leaf: false, delay: 0.24, vx: -1.3, vy: 5.4, vz: 1.5, gravity: 4.2 },
+  { pos: [0.71, 0.1, 0.34], rot: [0.18, 1.4, -0.12], scale: 0.94, leaf: false, delay: 0.17, vx: 2.7, vy: 5.1, vz: 1.3, gravity: 4.0 },
+  // Верхняя горка — внутри периметра стенок, аккуратно возвышается над краем без пересечений
+  { pos: [-0.66, 0.64, -0.02], rot: [0.2, 0.6, -0.24], scale: 1.0, leaf: true, delay: 0.0, vx: -4.8, vy: 4.9, vz: 1.4, gravity: 4.2 },
+  { pos: [-0.34, 0.72, -0.28], rot: [0.16, 0.4, -0.14], scale: 1.02, leaf: true, delay: 0.02, vx: -3.2, vy: 5.4, vz: 1.2, gravity: 4.4 },
+  { pos: [0.34, 0.72, -0.26], rot: [-0.14, 0.9, 0.14], scale: 1.02, leaf: true, delay: 0.03, vx: 2.2, vy: 5.5, vz: 1.3, gravity: 4.5 },
+  { pos: [0.66, 0.64, 0.02], rot: [0.2, -0.8, 0.24], scale: 1.0, leaf: true, delay: 0.04, vx: 3.8, vy: 5.0, vz: 1.2, gravity: 4.3 },
+  { pos: [-0.34, 0.68, 0.28], rot: [0.18, -0.3, -0.12], scale: 1.0, leaf: true, delay: 0.06, vx: -3.6, vy: 5.2, vz: 1.8, gravity: 4.4 },
+  { pos: [0.36, 0.68, 0.28], rot: [-0.16, 1.3, 0.16], scale: 1.0, leaf: true, delay: 0.08, vx: 2.4, vy: 5.1, vz: 1.7, gravity: 4.3 },
+  // Верхушка горки по центру (полностью выше верхнего края ящика)
+  { pos: [-0.16, 1.04, -0.02], rot: [0.1, -0.4, -0.08], scale: 1.04, leaf: true, delay: 0.01, vx: -2.2, vy: 5.8, vz: 1.6, gravity: 4.6 },
+  { pos: [0.22, 0.98, 0.06], rot: [-0.12, 1.2, 0.14], scale: 1.02, leaf: true, delay: 0.05, vx: 1.4, vy: 5.5, vz: 1.8, gravity: 4.5 },
 ];
+
+function smoothstep(edge0: number, edge1: number, x: number): number {
+  const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+}
 
 function supportsWebGL(): boolean {
   try {
@@ -84,8 +89,13 @@ async function mountWebGLScene(anchor: HTMLElement, prefersReducedMotion: boolea
   const stageRoot = new THREE.Group();
   scene.add(stageRoot);
 
+  // Общий статичный контейнер для ящика и слив — одна система координат, ящик не крутится и не режет сливы
+  const crateRig = new THREE.Group();
+  crateRig.rotation.set(0.22, -0.32, 0);
+  stageRoot.add(crateRig);
+
   const crate = createWebGLCrate(THREE);
-  stageRoot.add(crate);
+  crateRig.add(crate);
 
   const plumGeom = createWebGLPlumGeometry(THREE);
   const stemGeom = createWebGLStemGeometry(THREE);
@@ -118,14 +128,14 @@ async function mountWebGLScene(anchor: HTMLElement, prefersReducedMotion: boolea
     group.add(new THREE.Mesh(stemGeom, stemMat));
     if (s.leaf) {
       const leaf = new THREE.Mesh(leafGeom, leafMat);
-      leaf.position.set(0.02, 0.56, 0.01);
+      leaf.position.set(0.02, 0.49, 0.01);
       leaf.rotation.set(0.55, idx % 2 === 0 ? 0.4 : -2.2, -0.65);
       group.add(leaf);
     }
     group.position.set(...s.pos);
     group.rotation.set(...s.rot);
     group.scale.setScalar(s.scale);
-    stageRoot.add(group);
+    crateRig.add(group);
     return {
       group,
       restPos: new THREE.Vector3(...s.pos),
@@ -140,30 +150,16 @@ async function mountWebGLScene(anchor: HTMLElement, prefersReducedMotion: boolea
 
   let targetScroll = 0;
   let currentScroll = 0;
-  let pointerX = 0;
-  let pointerY = 0;
-  let smoothPointerX = 0;
-  let smoothPointerY = 0;
   let clickImpulse = 0;
-  const hintEl = anchor.querySelector<HTMLElement>('.hb-crate-hint');
 
   const updateTargetScroll = () => {
     const maxScroll = Math.max(460, Math.min(760, window.innerHeight * 0.85));
     targetScroll = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-    if (hintEl) hintEl.style.opacity = targetScroll > 0.08 ? '0' : '1';
   };
   window.addEventListener('scroll', updateTargetScroll, { passive: true });
   updateTargetScroll();
   currentScroll = targetScroll;
 
-  window.addEventListener(
-    'pointermove',
-    (e) => {
-      pointerX = (e.clientX / window.innerWidth) * 2 - 1;
-      pointerY = (e.clientY / window.innerHeight) * 2 - 1;
-    },
-    { passive: true },
-  );
   anchor.addEventListener('click', () => {
     clickImpulse = 1;
   });
@@ -179,11 +175,8 @@ async function mountWebGLScene(anchor: HTMLElement, prefersReducedMotion: boolea
   const animate = () => {
     rafId = window.requestAnimationFrame(animate);
     const dt = Math.min(clock.getDelta(), 0.05);
-    const elapsed = clock.elapsedTime;
 
     currentScroll += (targetScroll - currentScroll) * Math.min(1, dt * 8.5);
-    smoothPointerX += (pointerX - smoothPointerX) * Math.min(1, dt * 5);
-    smoothPointerY += (pointerY - smoothPointerY) * Math.min(1, dt * 5);
     clickImpulse = Math.max(0, clickImpulse - dt * 2.8);
 
     const rect = anchor.getBoundingClientRect();
@@ -210,36 +203,29 @@ async function mountWebGLScene(anchor: HTMLElement, prefersReducedMotion: boolea
     stageRoot.scale.setScalar(Math.max(0.42, Math.min(1.16, scale)));
 
     const scrollEffective = prefersReducedMotion ? 0 : currentScroll;
-    const idleFloat = prefersReducedMotion ? 0 : Math.sin(elapsed * 1.6) * 0.04;
-    crate.position.y = idleFloat - clickImpulse * 0.12;
-    crate.rotation.set(
-      0.24 + scrollEffective * 0.38 + smoothPointerY * 0.12 - clickImpulse * 0.16,
-      -0.36 + smoothPointerX * 0.24 + scrollEffective * 0.22,
-      -0.04 - smoothPointerX * 0.05,
-    );
 
     for (let i = 0; i < plums.length; i += 1) {
       const p = plums[i];
       const rawT = (scrollEffective - p.spec.delay) / 0.72;
       const t = Math.min(1, Math.max(0, rawT));
       const easeT = t * (2 - t);
+      // Сначала сливы вылетают строго вверх над бортом, и только потом расходятся в стороны
+      const spreadT = smoothstep(0.22, 1.0, t);
 
-      const popY = Math.sin(clickImpulse * Math.PI) * 0.55 * p.popBoost;
-      const idleY =
-        prefersReducedMotion || t > 0.02 ? 0 : Math.sin(elapsed * 2.1 + i * 0.7) * 0.022;
+      const popY = Math.sin(clickImpulse * Math.PI) * 0.45 * p.popBoost;
 
       p.group.position.set(
-        p.restPos.x + p.spec.vx * easeT,
-        p.restPos.y + p.spec.vy * easeT - 0.5 * p.spec.gravity * easeT * easeT + popY + idleY,
-        p.restPos.z + p.spec.vz * easeT,
+        p.restPos.x + p.spec.vx * spreadT,
+        p.restPos.y + p.spec.vy * easeT - 0.5 * p.spec.gravity * easeT * easeT + popY,
+        p.restPos.z + p.spec.vz * spreadT,
       );
       p.group.rotation.set(
-        p.restRot.x + p.spinX * easeT + clickImpulse * 0.6,
-        p.restRot.y + p.spinY * easeT,
-        p.restRot.z + p.spinZ * easeT,
+        p.restRot.x + p.spinX * spreadT + clickImpulse * 0.4,
+        p.restRot.y + p.spinY * spreadT,
+        p.restRot.z + p.spinZ * spreadT,
       );
       const endShrink = t > 0.82 ? 1 - ((t - 0.82) / 0.18) * 0.45 : 1;
-      p.group.scale.setScalar(p.spec.scale * (1 + easeT * 0.16) * endShrink);
+      p.group.scale.setScalar(p.spec.scale * (1 + spreadT * 0.12) * endShrink);
     }
 
     renderer.render(scene, camera);
@@ -321,18 +307,18 @@ function createWebGLPlumTexture(THREE: typeof ThreeNS, seed: number): ThreeNS.Ca
 }
 
 function createWebGLPlumGeometry(THREE: typeof ThreeNS): ThreeNS.BufferGeometry {
-  const geom = new THREE.SphereGeometry(0.46, 36, 28);
+  const geom = new THREE.SphereGeometry(0.4, 36, 28);
   const pos = geom.attributes.position;
   for (let i = 0; i < pos.count; i += 1) {
     let x = pos.getX(i);
     let y = pos.getY(i);
     let z = pos.getZ(i);
-    const ny = y / 0.46;
+    const ny = y / 0.4;
     const widthProfile =
-      1 + 0.08 * Math.sin((ny + 0.25) * Math.PI * 0.65) - (ny < 0 ? 0.08 * ny * ny : 0);
+      1 + 0.06 * Math.sin((ny + 0.25) * Math.PI * 0.65) - (ny < 0 ? 0.08 * ny * ny : 0);
     x *= widthProfile;
     z *= widthProfile;
-    y *= 1.16;
+    y *= 1.14;
     const angle = Math.atan2(x, z);
     const cleftStrength = Math.exp(-(angle * angle) / 0.16) * Math.max(0, 1 - ny * ny * 0.88);
     if (Math.hypot(x, z) > 0.001) {
@@ -342,7 +328,7 @@ function createWebGLPlumGeometry(THREE: typeof ThreeNS): ThreeNS.BufferGeometry 
     }
     if (ny > 0.78) {
       const topFactor = (ny - 0.78) / 0.22;
-      y -= 0.075 * topFactor * topFactor;
+      y -= 0.065 * topFactor * topFactor;
     }
     pos.setXYZ(i, x, y, z);
   }
@@ -353,8 +339,8 @@ function createWebGLPlumGeometry(THREE: typeof ThreeNS): ThreeNS.BufferGeometry 
 function createWebGLLeafGeometry(THREE: typeof ThreeNS): ThreeNS.BufferGeometry {
   const shape = new THREE.Shape();
   shape.moveTo(0, 0);
-  shape.bezierCurveTo(0.11, 0.09, 0.16, 0.26, 0.02, 0.42);
-  shape.bezierCurveTo(-0.14, 0.27, -0.11, 0.09, 0, 0);
+  shape.bezierCurveTo(0.1, 0.08, 0.14, 0.23, 0.02, 0.37);
+  shape.bezierCurveTo(-0.12, 0.24, -0.1, 0.08, 0, 0);
   const geom = new THREE.ShapeGeometry(shape, 12);
   const pos = geom.attributes.position;
   for (let i = 0; i < pos.count; i += 1) {
@@ -368,11 +354,11 @@ function createWebGLLeafGeometry(THREE: typeof ThreeNS): ThreeNS.BufferGeometry 
 
 function createWebGLStemGeometry(THREE: typeof ThreeNS): ThreeNS.BufferGeometry {
   const curve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0, 0.45, 0),
-    new THREE.Vector3(0.02, 0.62, 0.01),
-    new THREE.Vector3(0.08, 0.74, 0.03),
+    new THREE.Vector3(0, 0.39, 0),
+    new THREE.Vector3(0.02, 0.54, 0.01),
+    new THREE.Vector3(0.07, 0.65, 0.03),
   ]);
-  return new THREE.TubeGeometry(curve, 10, 0.026, 8, false);
+  return new THREE.TubeGeometry(curve, 10, 0.024, 8, false);
 }
 
 function createWebGLCrate(THREE: typeof ThreeNS): ThreeNS.Group {
@@ -385,32 +371,32 @@ function createWebGLCrate(THREE: typeof ThreeNS): ThreeNS.Group {
     roughness: 0.82,
   });
 
-  const W = 2.7;
-  const H = 1.52;
-  const D = 2.0;
-  const thick = 0.09;
+  const W = 2.9;
+  const H = 1.48;
+  const D = 2.16;
+  const thick = 0.08;
 
   for (let i = 0; i < 4; i += 1) {
-    const slat = new THREE.Mesh(new THREE.BoxGeometry(W - 0.1, 0.08, 0.41), plankMat);
-    slat.position.set(0, -H / 2 + 0.04, -D / 2 + 0.28 + i * ((D - 0.56) / 3));
+    const slat = new THREE.Mesh(new THREE.BoxGeometry(W - 0.1, 0.08, 0.44), plankMat);
+    slat.position.set(0, -H / 2 + 0.04, -D / 2 + 0.3 + i * ((D - 0.6) / 3));
     crate.add(slat);
   }
 
-  const postGeom = new THREE.BoxGeometry(0.18, H, 0.18);
+  const postGeom = new THREE.BoxGeometry(0.14, H - 0.04, 0.14);
   for (const [cx, cz] of [
-    [-W / 2 + 0.12, -D / 2 + 0.12],
-    [W / 2 - 0.12, -D / 2 + 0.12],
-    [-W / 2 + 0.12, D / 2 - 0.12],
-    [W / 2 - 0.12, D / 2 - 0.12],
+    [-W / 2 + 0.11, -D / 2 + 0.11],
+    [W / 2 - 0.11, -D / 2 + 0.11],
+    [-W / 2 + 0.11, D / 2 - 0.11],
+    [W / 2 - 0.11, D / 2 - 0.11],
   ]) {
     const post = new THREE.Mesh(postGeom, postMat);
     post.position.set(cx, 0, cz);
     crate.add(post);
   }
 
-  const frontGeom = new THREE.BoxGeometry(W, 0.36, thick);
-  const sideGeom = new THREE.BoxGeometry(thick, 0.36, D - 0.06);
-  for (const y of [-0.46, 0.02, 0.5]) {
+  const frontGeom = new THREE.BoxGeometry(W, 0.34, thick);
+  const sideGeom = new THREE.BoxGeometry(thick, 0.34, D - 0.06);
+  for (const y of [-0.44, 0.02, 0.48]) {
     const f = new THREE.Mesh(frontGeom, plankMat);
     f.position.set(0, y, D / 2 - thick / 2);
     crate.add(f);
@@ -643,8 +629,8 @@ function mountCanvas2DFallback(anchor: HTMLElement, prefersReducedMotion: boolea
     const cy = rect.top + rect.height / 2;
     const unit = Math.min(rect.width / 4.25, rect.height / 3.7);
 
-    const rx = 0.28 + scrollP * 0.28;
-    const ry = -0.34 + scrollP * 0.18;
+    const rx = 0.22;
+    const ry = -0.32;
     const camZ = 10.5;
 
     const project = (pt: Vec3) => {
@@ -685,12 +671,12 @@ function mountCanvas2DFallback(anchor: HTMLElement, prefersReducedMotion: boolea
     ctx.fill();
     ctx.restore();
 
-    const W = 1.32;
-    const D = 0.96;
+    const W = 1.45;
+    const D = 1.08;
     const slatsY: Array<[number, number]> = [
-      [-0.64, -0.28],
-      [-0.18, 0.18],
-      [0.28, 0.64],
+      [-0.61, -0.27],
+      [-0.15, 0.19],
+      [0.31, 0.65],
     ];
 
     // Задняя стенка и дно ящика (рисуем до слив)
@@ -713,22 +699,23 @@ function mountCanvas2DFallback(anchor: HTMLElement, prefersReducedMotion: boolea
       );
     }
 
-    // Вычисляем 3D-позиции слив и разделяем: внутри ящика vs вылетевшие
+    // Вычисляем 3D-позиции слив и разделяем: внутри ящика vs выше верхнего борта
     const items = PLUM_SPECS.map((s, idx) => {
       const rawT = (scrollP - s.delay) / 0.72;
       const t = Math.min(1, Math.max(0, rawT));
       const easeT = t * (2 - t);
-      const popY = Math.sin(clickImpulse * Math.PI) * 0.52 * (0.7 + (idx % 5) * 0.18);
+      const spreadT = smoothstep(0.22, 1.0, t);
+      const popY = Math.sin(clickImpulse * Math.PI) * 0.45 * (0.7 + (idx % 5) * 0.18);
 
-      const wx = s.pos[0] + s.vx * easeT;
+      const wx = s.pos[0] + s.vx * spreadT;
       const wy = s.pos[1] + s.vy * easeT - 0.5 * s.gravity * easeT * easeT + popY;
-      const wz = s.pos[2] + s.vz * easeT;
+      const wz = s.pos[2] + s.vz * spreadT;
       const proj = project([wx, wy, wz]);
       const endShrink = t > 0.82 ? 1 - ((t - 0.82) / 0.18) * 0.45 : 1;
-      const radius = 0.44 * s.scale * unit * proj.persp * (1 + easeT * 0.14) * endShrink;
-      const tilt = s.rot[2] + (idx % 2 === 0 ? 1 : -1) * easeT * 2.4;
+      const radius = 0.4 * s.scale * unit * proj.persp * (1 + spreadT * 0.12) * endShrink;
+      const tilt = s.rot[2] + (idx % 2 === 0 ? 1 : -1) * spreadT * 2.2;
 
-      return { proj, radius, tilt, leaf: s.leaf, variant: idx % 3, inFront: t > 0.06 || wy > 0.65 };
+      return { proj, radius, tilt, leaf: s.leaf, variant: idx % 3, inFront: wy > 1.08 };
     });
 
     const insidePlums = items.filter((it) => !it.inFront).sort((a, b) => a.proj.z - b.proj.z);

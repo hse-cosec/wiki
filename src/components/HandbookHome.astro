@@ -23,21 +23,21 @@ function pluralMaterials(n: number): string {
         КБ <span class="hb-title-accent">[Новая игра+]</span>
       </h1>
       <p class="hb-lead">
-        База конспектов, лекций, формул и разборов по учебным предметам.
-        Редактируется в браузере, хранит историю версий и отдаёт чистый Markdown для AI-агентов.
+        Материалы от КБшников для КБшников: конспекты, ответники, гайды и разборы задач за все курсы.
       </p>
+      <p class="hb-ps">P.S. Сливы не публикуются!</p>
       <div class="hb-cta-row">
         <a class="hb-btn hb-btn--primary" href={firstCourseHref}>
-          Открыть курсы →
+          Открыть материалы →
         </a>
         <a class="hb-btn" href={`${base}/editor/?mode=new`}>
-          Добавить конспект
+          Поделиться конспектом
         </a>
       </div>
       <div class="hb-meta-chips">
         <span class="hb-meta-chip"><span class="hb-meta-dot" />LaTeX и Mermaid</span>
-        <span class="hb-meta-chip"><span class="hb-meta-dot" />История версий в читалке</span>
-        <span class="hb-meta-chip"><span class="hb-meta-dot" />llms.txt для AI-агентов</span>
+        <span class="hb-meta-chip"><span class="hb-meta-dot" />История версий</span>
+        <span class="hb-meta-chip"><span class="hb-meta-dot" />Чистый Markdown</span>
       </div>
     </div>
 
@@ -62,7 +62,7 @@ function pluralMaterials(n: number): string {
             <span class="hb-course-badge">{pluralMaterials(group.docs.length)}</span>
           </div>
           <p class="hb-course-desc">
-            {group.description ?? 'Конспекты лекций, ключевые определения, формулы и разборы задач.'}
+            {group.description ?? 'Конспекты лекций, ответники, гайды и разборы задач.'}
           </p>
           <div class="hb-course-foot">
             <span>Перейти к материалам</span>
@@ -75,30 +75,67 @@ function pluralMaterials(n: number): string {
 
   <section class="hb-section">
     <div class="hb-section-head">
+      <h2 class="hb-section-title">Полезные ссылки</h2>
+    </div>
+
+    <div class="hb-links-grid">
+      <a
+        class="hb-link-card"
+        href="https://t.me/+dIShWFlv6YVkMDMy"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <div class="hb-link-head">
+          <span class="hb-link-title">Канал КБ [Новая игра+]</span>
+          <span class="hb-link-ext" aria-hidden="true">↗</span>
+        </div>
+        <p class="hb-link-desc">
+          Если у тебя есть материалы, которыми хочется поделиться (не сливы), — добавляй прямо в редактор или кидай в комментарии канала =)
+        </p>
+      </a>
+
+      <a
+        class="hb-link-card"
+        href="https://t.me/cosec_hse"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <div class="hb-link-head">
+          <span class="hb-link-title">@cosec_hse</span>
+          <span class="hb-link-ext" aria-hidden="true">↗</span>
+        </div>
+        <p class="hb-link-desc">
+          Много советов и полезных материалов для 3+ курсов.
+        </p>
+      </a>
+    </div>
+  </section>
+
+  <section class="hb-section">
+    <div class="hb-section-head">
       <h2 class="hb-section-title">Как устроена вики</h2>
     </div>
 
     <div class="hb-features-grid">
       <div class="hb-feature-card">
         <span class="hb-feature-num">01 / ЧИТАЛКА</span>
-        <h3 class="hb-feature-title">Версии прямо внутри статьи</h3>
+        <h3 class="hb-feature-title">История версий внутри статьи</h3>
         <p class="hb-feature-desc">
-          Если кто-то перетёр конспект, нажмите «История версий» под заголовком статьи: посмотрите старую версию, diff и откатите её в один клик.
+          Если кто-то случайно снёс или перетёр конспект, открой «История версий» под заголовком: можно глянуть старую версию, diff и откатить всё в один клик.
         </p>
       </div>
       <div class="hb-feature-card">
         <span class="hb-feature-num">02 / РЕДАКТОР</span>
-        <h3 class="hb-feature-title">Правки в браузере с живым KaTeX</h3>
+        <h3 class="hb-feature-title">Правки прямо в браузере</h3>
         <p class="hb-feature-desc">
-          Вход через GitHub фиксирует автора в истории коммитов. Формулы, выноски и схемы Mermaid рендерятся в превью по мере набора.
+          Есть чем дополнить материалы (не сливы)? Заходи через GitHub и правь статью на месте — формулы KaTeX, выноски и схемы Mermaid рендерятся сразу.
         </p>
       </div>
       <div class="hb-feature-card">
-        <span class="hb-feature-num">03 / AI-АГЕНТЫ</span>
-        <h3 class="hb-feature-title">Готовая база знаний</h3>
+        <span class="hb-feature-num">03 / MARKDOWN</span>
+        <h3 class="hb-feature-title">Всё хранится в обычном Markdown</h3>
         <p class="hb-feature-desc">
-          Каждая статья доступна как чистый <code>.md</code>, каждый предмет — как <code>llms-full.txt</code>, а вся вики проиндексирована в{' '}
-          <a href={`${base}/llms.txt`}>llms.txt</a>.
+          Никаких закрытых форматов и неудобных сканов: любую статью можно открыть в чистом <code>.md</code>, скопировать или скачать весь курс одним файлом.
         </p>
       </div>
     </div>

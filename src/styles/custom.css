@@ -857,6 +857,13 @@ starlight-toc a[aria-current='true'] {
   color: var(--sl-color-gray-2);
 }
 
+.hb-ps {
+  margin: -0.55rem 0 0;
+  font-family: var(--sl-font-mono);
+  font-size: 0.85rem;
+  color: var(--sl-color-gray-3);
+}
+
 .hb-cta-row {
   display: flex;
   flex-wrap: wrap;
@@ -1079,6 +1086,63 @@ starlight-toc a[aria-current='true'] {
 
 .hb-course-card:hover .hb-course-arrow {
   transform: translateX(4px);
+}
+
+/* Полезные ссылки (Telegram-канал и @cosec_hse) */
+.hb-links-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.1rem;
+}
+
+.hb-link-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 1.25rem 1.45rem;
+  border-radius: 16px;
+  border: 1px solid var(--sl-color-hairline);
+  background: var(--wiki-surface-elevated);
+  box-shadow: var(--wiki-card-shadow);
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.hb-link-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--sl-color-accent);
+  box-shadow: var(--wiki-card-shadow-hover);
+}
+
+.hb-link-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.hb-link-title {
+  font-size: 1.04rem;
+  font-weight: 700;
+  color: var(--sl-color-white);
+}
+
+.hb-link-ext {
+  font-size: 0.95rem;
+  color: var(--sl-color-accent-high);
+  transition: transform 0.16s ease;
+}
+
+.hb-link-card:hover .hb-link-ext {
+  transform: translate(2px, -2px);
+}
+
+.hb-link-desc {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--sl-color-gray-2);
 }
 
 /* Блок преимуществ (3 карточки в ряд как в Яндекс Хэндбуках) */

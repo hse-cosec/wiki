@@ -26,7 +26,7 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'КБ [Новая игра+]',
-      description: 'Публичная база конспектов, лекций и практик по учебным предметам.',
+      description: 'Материалы от КБшников для КБшников: конспекты, ответники, гайды и разборы. P.S. Сливы не публикуются!',
       favicon: '/favicon.svg',
       defaultLocale: 'root',
       locales: {
