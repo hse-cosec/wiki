@@ -64,6 +64,7 @@ export default defineConfig({
       ],
       // Встроенный полнотекстовый поиск Pagefind (включён по умолчанию)
       pagefind: true,
+      routeMiddleware: './src/routeData.ts',
       // Автогенерация бокового меню по структуре папок внутри src/content/docs/subjects/
       sidebar: [
         {

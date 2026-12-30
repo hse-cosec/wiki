@@ -152,22 +152,56 @@ site-search button[data-open-modal]:hover {
 }
 
 /* --------------------------------------------------------------------------
-   Боковое меню (в духе оглавления Яндекс Хэндбуков)
+   Боковое меню (чистое, без лишних вложенных рамок и слагов папок)
    -------------------------------------------------------------------------- */
 .sidebar-pane {
   border-inline-end: 1px solid var(--sl-color-hairline);
 }
 
+.sidebar-content {
+  padding: 1rem 0.75rem 2rem;
+}
+
+.sidebar-content ul.top-level {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.sidebar-content ul.top-level > li + li {
+  margin-top: 0.35rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid color-mix(in srgb, var(--sl-color-hairline) 70%, transparent);
+}
+
+.sidebar-content ul ul {
+  margin-top: 0.2rem;
+  padding-inline-start: 0.65rem;
+  border-inline-start: 1px solid color-mix(in srgb, var(--sl-color-hairline) 75%, transparent);
+  margin-inline-start: 0.55rem;
+}
+
+.sidebar-content ul ul li {
+  border-inline-start: 0 !important;
+  padding-inline-start: 0 !important;
+  margin-inline-start: 0 !important;
+}
+
+.sidebar-content li {
+  margin-block: 0.1rem;
+}
+
 .sidebar-content a {
   border-radius: 8px;
-  padding: 0.42rem 0.7rem;
-  font-size: 0.915rem;
+  padding: 0.42rem 0.65rem;
+  font-size: 0.875rem;
   line-height: 1.4;
+  color: var(--sl-color-gray-2);
   transition: background-color 0.14s ease, color 0.14s ease;
 }
 
 .sidebar-content a:hover {
-  background-color: color-mix(in srgb, var(--sl-color-accent-low) 75%, transparent);
+  background-color: color-mix(in srgb, var(--sl-color-accent-low) 65%, transparent);
   color: var(--sl-color-white);
 }
 
@@ -179,13 +213,35 @@ site-search button[data-open-modal]:hover {
 }
 
 .sidebar-content summary {
-  padding-block: 0.35rem;
+  padding: 0.38rem 0.55rem;
   border-radius: 8px;
+  transition: background-color 0.14s ease;
+}
+
+.sidebar-content summary:hover {
+  background-color: color-mix(in srgb, var(--wiki-surface-elevated) 70%, transparent);
 }
 
 .sidebar-content .large {
+  font-size: 0.88rem;
   font-weight: 700;
   letter-spacing: -0.01em;
+  color: var(--sl-color-white);
+}
+
+/* Вложенные подгруппы (Лекции, Практики) — спокойный компактный заголовок */
+.sidebar-content ul ul summary .large {
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--sl-color-gray-3);
+}
+
+.sidebar-content .caret {
+  color: var(--sl-color-gray-3);
+  width: 1rem;
+  height: 1rem;
 }
 
 /* Правое оглавление страницы (ToC) */
@@ -205,6 +261,10 @@ starlight-toc a[aria-current='true'] {
    -------------------------------------------------------------------------- */
 .content-panel {
   border-top-color: var(--sl-color-hairline);
+}
+
+.main-pane:not(:has(.hb-landing-marker)):not(:has(.ed-page-override)) .content-panel:first-child {
+  padding-top: 2rem;
 }
 
 .sl-markdown-content {
