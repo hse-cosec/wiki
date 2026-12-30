@@ -202,12 +202,12 @@ async function mountWebGLScene(anchor: HTMLElement, prefersReducedMotion: boolea
     const ndcX = (cx / window.innerWidth) * 2 - 1;
     const ndcY = -((cy / window.innerHeight) * 2 - 1);
 
-    stageRoot.position.set((ndcX * visibleWidth) / 2, (ndcY * visibleHeight) / 2 - 0.12, 0);
+    stageRoot.position.set((ndcX * visibleWidth) / 2, (ndcY * visibleHeight) / 2 + 0.14, 0);
     const scale = Math.min(
-      ((rect.width / window.innerWidth) * visibleWidth) / 3.9,
-      ((rect.height / window.innerHeight) * visibleHeight) / 3.25,
+      ((rect.width / window.innerWidth) * visibleWidth) / 4.25,
+      ((rect.height / window.innerHeight) * visibleHeight) / 3.65,
     );
-    stageRoot.scale.setScalar(Math.max(0.45, Math.min(1.28, scale)));
+    stageRoot.scale.setScalar(Math.max(0.42, Math.min(1.16, scale)));
 
     const scrollEffective = prefersReducedMotion ? 0 : currentScroll;
     const idleFloat = prefersReducedMotion ? 0 : Math.sin(elapsed * 1.6) * 0.04;
@@ -640,8 +640,8 @@ function mountCanvas2DFallback(anchor: HTMLElement, prefersReducedMotion: boolea
 
     const scrollP = prefersReducedMotion ? 0 : currentScroll;
     const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2 + 12;
-    const unit = Math.min(rect.width / 3.9, rect.height / 3.35);
+    const cy = rect.top + rect.height / 2 - 14;
+    const unit = Math.min(rect.width / 4.25, rect.height / 3.7);
 
     const rx = 0.28 + scrollP * 0.28;
     const ry = -0.34 + scrollP * 0.18;

@@ -19,13 +19,12 @@ function pluralMaterials(n: number): string {
 <div class="hb-landing-marker not-content">
   <section class="hb-hero">
     <div class="hb-hero-copy">
-      <span class="hb-kicker">HSE COSEC · Учебный хэндбук</span>
       <h1 id="_top" class="hb-title">
-        Конспекты и <span class="hb-title-accent">сливы</span> курса — в формате учебника
+        HSE COSEC <span class="hb-title-accent">Wiki</span>
       </h1>
       <p class="hb-lead">
-        Общая база лекций, доказательств, формул и разборов за все годы обучения.
-        Правится прямо в браузере, хранит историю каждой версии и отдаёт чистый Markdown для AI-агентов.
+        База конспектов, лекций, формул и разборов по учебным предметам.
+        Редактируется в браузере, хранит историю версий и отдаёт чистый Markdown для AI-агентов.
       </p>
       <div class="hb-cta-row">
         <a class="hb-btn hb-btn--primary" href={firstCourseHref}>
@@ -56,17 +55,15 @@ function pluralMaterials(n: number): string {
   <section class="hb-section">
     <div class="hb-section-head">
       <h2 class="hb-section-title">Предметы и курсы</h2>
-      <p class="hb-section-sub">Список обновляется автоматически при добавлении папки в subjects/</p>
     </div>
 
     <div class="hb-course-grid">
       {groups.map((group) => (
         <a class="hb-course-card" href={`${base}/subjects/${group.slug}/`}>
-          <div class="hb-course-top">
-            <span class="hb-course-tag">{group.slug}</span>
+          <div class="hb-course-head">
+            <h3 class="hb-course-title">{group.title}</h3>
             <span class="hb-course-badge">{pluralMaterials(group.docs.length)}</span>
           </div>
-          <h3 class="hb-course-title">{group.title}</h3>
           <p class="hb-course-desc">
             {group.description ?? 'Конспекты лекций, ключевые определения, формулы и разборы задач.'}
           </p>
@@ -82,7 +79,6 @@ function pluralMaterials(n: number): string {
   <section class="hb-section">
     <div class="hb-section-head">
       <h2 class="hb-section-title">Как устроена вики</h2>
-      <p class="hb-section-sub">Сделано для долгого чтения, быстрой правки и работы с AI</p>
     </div>
 
     <div class="hb-features-grid">

@@ -7,8 +7,6 @@ import { remarkMermaid } from './src/plugins/remark-mermaid.mjs';
 
 // https://astro.build/config
 export default defineConfig({
-  // Настройки для деплоя на GitHub Pages: https://hse-cosec.github.io/wiki/
-  // Если позже подключите собственный домен, замените `site` и уберите `base`.
   site: 'https://hse-cosec.github.io',
   base: '/wiki',
 
@@ -27,7 +25,7 @@ export default defineConfig({
 
   integrations: [
     starlight({
-      title: 'HSE COSEC Wiki',
+      title: 'HSE CoSec Wiki',
       description: 'Публичная база конспектов, лекций и практик по учебным предметам.',
       favicon: '/favicon.svg',
       defaultLocale: 'root',
@@ -82,6 +80,7 @@ export default defineConfig({
         SiteTitle: './src/components/SiteTitle.astro',
         PageTitle: './src/components/PageTitle.astro',
         EditLink: './src/components/EditLink.astro',
+        ThemeSelect: './src/components/ThemeSelect.astro',
       },
     }),
   ],

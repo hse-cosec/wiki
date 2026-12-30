@@ -1,25 +1,39 @@
-/* Расширяем рабочую область Starlight splash специально под split-screen редактор */
-.ed-page-override {
-  --sl-content-width: 90rem;
-}
+/* ==========================================================================
+   HSE COSEC Wiki — Obsidian-inspired Markdown Editor
+   Спокойные 1px разделители, единая сливовая палитра платформы, 0px layout shift
+   ========================================================================== */
 
 .ed-shell {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  margin-top: 0.5rem;
 }
 
+.ed-window {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - var(--sl-nav-height, 3.75rem) - 2rem);
+  min-height: 600px;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 12px;
+  background: var(--sl-color-bg);
+  overflow: hidden;
+  box-shadow: var(--wiki-card-shadow);
+}
+
+/* --------------------------------------------------------------------------
+   Верхняя панель вкладок и режимов
+   -------------------------------------------------------------------------- */
 .ed-topbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem 1rem;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--sl-color-hairline);
-  border-radius: 0.6rem;
-  background: var(--sl-color-bg-nav);
+  gap: 0.5rem 0.75rem;
+  min-height: 46px;
+  padding: 0.4rem 0.75rem;
+  border-bottom: 1px solid var(--sl-color-hairline);
+  background: var(--sl-color-bg-sidebar);
+  flex-shrink: 0;
 }
 
 .ed-topbar-left,
@@ -27,36 +41,124 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.5rem;
 }
 
-.ed-mode-switch {
+.ed-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--sl-color-hairline);
+  flex-shrink: 0;
+}
+
+.ed-segmented {
   display: inline-flex;
+  align-items: center;
+  padding: 2px;
   border: 1px solid var(--sl-color-hairline);
-  border-radius: 0.5rem;
-  overflow: hidden;
+  border-radius: 8px;
   background: var(--sl-color-bg);
+  gap: 2px;
 }
 
-.ed-mode-btn {
+.ed-seg-btn {
   border: 0;
+  border-radius: 6px;
   background: transparent;
-  color: var(--sl-color-text);
-  padding: 0.38rem 0.85rem;
-  font-size: var(--sl-text-sm);
+  color: var(--sl-color-gray-2);
+  padding: 0.28rem 0.7rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
   cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
 }
 
-.ed-mode-btn[aria-pressed='true'] {
-  background: var(--sl-color-accent);
-  color: var(--sl-color-text-invert);
+.ed-seg-btn:hover {
+  color: var(--sl-color-white);
+}
+
+/* Единый спокойный сливовый акцент как в боковом меню и бейджах платформы */
+.ed-seg-btn[aria-pressed='true'] {
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-accent-high);
   font-weight: 600;
+}
+
+.ed-ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--sl-color-gray-2);
+  padding: 0.3rem 0.62rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.3;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.ed-ghost-btn:hover {
+  background: var(--wiki-surface-elevated);
+  border-color: var(--sl-color-hairline);
+  color: var(--sl-color-white);
+}
+
+.ed-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border: 1px solid var(--sl-color-hairline);
+  background: var(--wiki-surface-elevated);
+  color: var(--sl-color-white);
+  border-radius: 8px;
+  padding: 0.38rem 0.85rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, filter 0.14s ease;
+}
+
+.ed-btn[hidden],
+.ed-ghost-btn[hidden] {
+  display: none;
+}
+
+.ed-btn:hover:not(:disabled) {
+  border-color: var(--sl-color-accent);
+}
+
+/* Основная кнопка: всегда белый текст на фирменном сливовом (как .hb-btn--primary) */
+.ed-btn--primary {
+  background: var(--sl-color-accent);
+  border-color: var(--sl-color-accent);
+  color: #ffffff;
+}
+
+.ed-btn--primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+  color: #ffffff;
+}
+
+.ed-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .ed-auth-box {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.4rem;
 }
 
 .ed-auth-box[hidden] {
@@ -66,12 +168,12 @@
 .ed-user-chip {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.25rem 0.65rem;
+  gap: 0.4rem;
+  padding: 0.2rem 0.6rem 0.2rem 0.25rem;
   border: 1px solid var(--sl-color-hairline);
   border-radius: 999px;
   background: var(--sl-color-bg);
-  font-size: var(--sl-text-sm);
+  font-size: 0.8rem;
   font-weight: 600;
   color: var(--sl-color-white);
 }
@@ -81,259 +183,650 @@
 }
 
 .ed-user-avatar {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   object-fit: cover;
 }
 
-.ed-banner {
-  padding: 0.85rem 1.1rem;
-  border-radius: 12px;
+/* --------------------------------------------------------------------------
+   Фиксированная по высоте строка пути файла (0px скачка между режимами)
+   -------------------------------------------------------------------------- */
+.ed-pathbar {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 0.85rem;
+  border-bottom: 1px solid var(--sl-color-hairline);
+  background: var(--sl-color-bg);
+  flex-shrink: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.ed-pathbar::-webkit-scrollbar {
+  display: none;
+}
+
+.ed-pathbar-read,
+.ed-pathbar-create {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  min-width: 0;
+  font-size: 0.8rem;
+  color: var(--sl-color-gray-3);
+}
+
+.ed-pathbar-read[hidden],
+.ed-pathbar-create[hidden],
+.ed-inline-wrap[hidden] {
+  display: none;
+}
+
+.ed-inline-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.ed-path-icon {
+  font-size: 0.82rem;
+  opacity: 0.7;
+  flex-shrink: 0;
+}
+
+.ed-path-code {
+  font-family: var(--sl-font-mono);
+  font-size: 0.78rem;
+  color: var(--sl-color-gray-2);
+  background: transparent;
+  padding: 0;
   border: 0;
-  font-size: var(--sl-text-sm);
-  background: var(--sl-color-bg-nav);
-  color: var(--sl-color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ed-path-prefix,
+.ed-path-slash,
+.ed-path-ext {
+  font-family: var(--sl-font-mono);
+  font-size: 0.78rem;
+  color: var(--sl-color-gray-3);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Баннер статуса / уведомлений
+   -------------------------------------------------------------------------- */
+.ed-banner {
+  padding: 0.55rem 0.95rem;
+  border-bottom: 1px solid var(--sl-color-hairline);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  background: var(--sl-color-bg-sidebar);
+  color: var(--sl-color-gray-1);
+  flex-shrink: 0;
 }
 
 .ed-banner[hidden] {
   display: none;
 }
 
-.ed-banner--info {
+.ed-banner--info,
+.ed-banner--success {
   background: var(--sl-color-accent-low);
+  color: var(--sl-color-accent-high);
 }
 
 .ed-banner--warn {
-  background: var(--sl-color-orange-low);
+  background: color-mix(in srgb, var(--sl-color-orange, #d97706) 14%, var(--sl-color-bg));
 }
 
 .ed-banner--error {
-  background: var(--sl-color-red-low);
+  background: color-mix(in srgb, var(--sl-color-red, #dc2626) 15%, var(--sl-color-bg));
 }
 
-.ed-banner--success {
-  background: var(--sl-color-accent-low);
-}
-
-.ed-card {
-  border: 1px solid var(--sl-color-hairline);
-  border-radius: 0.6rem;
-  background: var(--sl-color-bg-nav);
-  padding: 1rem;
-}
-
-.ed-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 0.75rem 1rem;
-}
-
-.ed-grid[hidden] {
-  display: none;
-}
-
-.ed-field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-}
-
-.ed-field[hidden] {
-  display: none;
-}
-
-.ed-field label {
-  font-size: var(--sl-text-xs);
+.ed-banner a {
+  color: inherit;
   font-weight: 600;
-  color: var(--sl-color-gray-3);
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
 }
 
+/* --------------------------------------------------------------------------
+   Поля ввода и кастомные выпадающие списки в стиле Obsidian
+   -------------------------------------------------------------------------- */
 .ed-input,
 .ed-select {
   width: 100%;
-  padding: 0.48rem 0.65rem;
+  padding: 0.38rem 0.6rem;
   border: 1px solid var(--sl-color-hairline);
-  border-radius: 0.45rem;
-  background: var(--sl-color-bg);
+  border-radius: 7px;
+  background-color: var(--sl-color-bg);
   color: var(--sl-color-white);
-  font-size: var(--sl-text-sm);
+  font-size: 0.84rem;
   font-family: inherit;
+  line-height: 1.4;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
 }
 
-.ed-input:focus,
-.ed-select:focus,
-.ed-textarea:focus {
-  outline: 2px solid var(--sl-color-accent);
-  outline-offset: -1px;
+.ed-select-native {
+  display: none !important;
 }
 
-.ed-path-preview {
-  margin-top: 0.65rem;
-  font-size: var(--sl-text-xs);
-  color: var(--sl-color-gray-3);
-  word-break: break-all;
-}
-
-.ed-path-preview code {
-  background: var(--sl-color-bg);
+.ed-dd-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  min-width: 0;
+  padding: 0.38rem 0.65rem;
   border: 1px solid var(--sl-color-hairline);
-  padding: 0.12rem 0.4rem;
-  border-radius: 0.3rem;
+  border-radius: 7px;
+  background: var(--sl-color-bg);
+  color: var(--sl-color-white);
+  font-size: 0.84rem;
+  font-family: inherit;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.ed-dd-trigger:hover {
+  border-color: color-mix(in srgb, var(--sl-color-accent) 45%, var(--sl-color-hairline));
+  background: var(--wiki-surface-subtle);
+}
+
+.ed-dd-trigger:focus-visible,
+.ed-dd-trigger.is-open {
+  outline: none;
+  border-color: var(--sl-color-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--sl-color-accent) 20%, transparent);
+}
+
+.ed-dd-trigger--compact {
+  width: auto;
+  height: 28px;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.78rem;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.ed-dd-trigger--compact .ed-dd-label {
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.ed-dd-trigger--prop {
+  height: 32px;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.82rem;
+}
+
+.ed-dd-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ed-dd-chevron {
+  flex-shrink: 0;
+  color: var(--sl-color-gray-3);
+  transition: transform 0.16s ease, color 0.14s ease;
+}
+
+.ed-dd-trigger.is-open .ed-dd-chevron {
+  transform: rotate(180deg);
+  color: var(--sl-color-accent-high);
+}
+
+.ed-dd-menu {
+  position: fixed;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 5px;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 10px;
+  background: var(--wiki-surface-elevated);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24), 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.ed-dd-menu[hidden] {
+  display: none;
+}
+
+.ed-dd-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--sl-color-gray-1);
+  padding: 0.44rem 0.65rem;
+  font-size: 0.82rem;
+  font-family: inherit;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.1s ease, color 0.1s ease;
+}
+
+.ed-dd-option:hover,
+.ed-dd-option.is-focused {
+  background: var(--wiki-surface-subtle);
   color: var(--sl-color-white);
 }
 
+.ed-dd-option.is-selected {
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-accent-high);
+  font-weight: 600;
+}
+
+.ed-dd-option-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ed-dd-check {
+  flex-shrink: 0;
+  color: var(--sl-color-accent-high);
+}
+
+.ed-input--compact {
+  width: 130px;
+  height: 28px;
+  padding: 0.15rem 0.5rem;
+  font-size: 0.78rem;
+  border-radius: 6px;
+  font-family: var(--sl-font-mono);
+}
+
+.ed-input:focus {
+  outline: none;
+  border-color: var(--sl-color-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--sl-color-accent) 20%, transparent);
+}
+
+/* --------------------------------------------------------------------------
+   Рабочая область (Obsidian Split / Source / Reading)
+   -------------------------------------------------------------------------- */
 .ed-workspace {
+  flex: 1;
+  min-height: 0;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-  min-height: 540px;
+  background: var(--sl-color-bg);
+}
+
+.ed-workspace[data-view='edit'] {
+  grid-template-columns: 1fr;
+}
+
+.ed-workspace[data-view='edit'] .ed-pane--preview {
+  display: none;
+}
+
+.ed-workspace[data-view='preview'] {
+  grid-template-columns: 1fr;
+}
+
+.ed-workspace[data-view='preview'] .ed-pane--edit {
+  display: none;
 }
 
 .ed-pane {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--sl-color-hairline);
-  border-radius: 0.6rem;
-  background: var(--sl-color-bg);
-  overflow: hidden;
   min-width: 0;
+  min-height: 0;
+  background: var(--sl-color-bg);
 }
 
-.ed-toolbar {
+.ed-pane--edit {
+  border-right: 1px solid var(--sl-color-hairline);
+}
+
+.ed-workspace[data-view='edit'] .ed-pane--edit {
+  border-right: 0;
+}
+
+/* Лента форматирования (тонкая, спокойная) */
+.ed-ribbon {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.5rem 0.65rem;
+  justify-content: space-between;
+  gap: 0.4rem;
+  height: 36px;
+  padding: 0 0.75rem;
   border-bottom: 1px solid var(--sl-color-hairline);
-  background: var(--sl-color-bg-nav);
+  background: var(--wiki-surface-subtle);
+  flex-shrink: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
-.ed-pane-title {
-  font-size: var(--sl-text-xs);
-  font-weight: 700;
-  color: var(--sl-color-gray-3);
-  margin-right: auto;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+.ed-ribbon::-webkit-scrollbar {
+  display: none;
+}
+
+.ed-ribbon-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.ed-ribbon-sep {
+  width: 1px;
+  height: 14px;
+  margin-inline: 0.25rem;
+  background: var(--sl-color-hairline);
+  flex-shrink: 0;
 }
 
 .ed-tool-btn {
-  border: 1px solid var(--sl-color-hairline);
-  background: var(--sl-color-bg);
-  color: var(--sl-color-text);
-  border-radius: 0.35rem;
-  padding: 0.24rem 0.52rem;
-  font-size: var(--sl-text-xs);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--sl-color-gray-2);
+  border-radius: 5px;
+  padding: 0.18rem 0.45rem;
+  font-size: 0.76rem;
   font-weight: 600;
   white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
 }
 
 .ed-tool-btn:hover {
-  border-color: var(--sl-color-text-accent);
+  background: var(--wiki-surface-elevated);
+  border-color: var(--sl-color-hairline);
   color: var(--sl-color-white);
 }
 
-.ed-textarea {
-  flex: 1;
-  width: 100%;
-  min-height: 480px;
-  border: 0;
-  resize: vertical;
-  padding: 0.9rem 1rem;
-  background: var(--sl-color-bg);
-  color: var(--sl-color-white);
+.ed-pane-label {
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sl-color-gray-3);
+}
+
+.ed-pane-hint {
+  font-size: 0.74rem;
+  color: var(--sl-color-gray-3);
   font-family: var(--sl-font-mono);
-  font-size: var(--sl-text-sm);
-  line-height: 1.65;
 }
 
-.ed-preview {
+/* Внутренний холст заметки в стиле Obsidian */
+.ed-doc-body {
   flex: 1;
-  padding: 1rem 1.25rem;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem 1.75rem 0;
   overflow-y: auto;
-  overflow-x: auto;
-  max-height: 75vh;
 }
 
-.ed-submit-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 0.75rem 1rem;
+.ed-workspace[data-view='edit'] .ed-doc-body {
+  width: 100%;
+  max-width: 52rem;
+  margin-inline: auto;
 }
 
-.ed-submit-row .ed-field {
-  flex: 1 1 220px;
+.ed-inline-title {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--sl-color-white);
+  font-family: inherit;
+  font-size: clamp(1.35rem, 1.15rem + 0.7vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  padding: 0 0 0.55rem;
+  flex-shrink: 0;
 }
 
-.ed-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem;
+.ed-inline-title::placeholder {
+  color: var(--sl-color-gray-4);
 }
 
-.ed-btn {
+.ed-inline-title:focus {
+  outline: none;
+}
+
+/* Obsidian Properties (сворачиваемые свойства документа) */
+.ed-props {
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--sl-color-hairline);
+  flex-shrink: 0;
+}
+
+.ed-props-toggle {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  border: 1px solid var(--sl-color-hairline);
-  background: var(--sl-color-bg);
-  color: var(--sl-color-text);
-  border-radius: 0.5rem;
-  padding: 0.5rem 0.95rem;
-  font-size: var(--sl-text-sm);
+  border: 0;
+  background: transparent;
+  color: var(--sl-color-gray-3);
+  padding: 0.2rem 0;
+  font-size: 0.78rem;
   font-weight: 600;
-  text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
+  transition: color 0.14s ease;
 }
 
-.ed-btn[hidden] {
-  display: none;
-}
-
-.ed-btn:hover:not(:disabled) {
-  border-color: var(--sl-color-text-accent);
+.ed-props-toggle:hover {
   color: var(--sl-color-white);
 }
 
-.ed-btn--primary {
-  background: var(--sl-color-accent);
-  border-color: var(--sl-color-accent);
-  color: var(--sl-color-text-invert);
+.ed-props-chevron {
+  display: inline-block;
+  font-size: 0.75rem;
+  flex-shrink: 0;
+  transition: transform 0.16s ease;
 }
 
-.ed-btn--primary:hover:not(:disabled) {
-  background: var(--sl-color-accent-high);
-  border-color: var(--sl-color-accent-high);
-  color: var(--sl-color-text-invert);
+.ed-props-toggle[aria-expanded='true'] .ed-props-chevron {
+  transform: rotate(90deg);
 }
 
-.ed-btn:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
+.ed-props-summary {
+  font-weight: 500;
+  color: var(--sl-color-gray-3);
+  opacity: 0.85;
+  margin-left: 0.2rem;
+  white-space: nowrap;
 }
 
-.ed-mobile-tabs {
+.ed-props-table {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 8px;
+  background: var(--wiki-surface-subtle);
+}
+
+.ed-props-table[hidden] {
   display: none;
-  gap: 0.5rem;
 }
 
+.ed-prop-row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.ed-prop-key {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--sl-color-gray-3);
+  user-select: none;
+}
+
+.ed-prop-val {
+  height: 32px;
+  padding-block: 0.25rem;
+  font-size: 0.82rem;
+}
+
+/* Текстовая область Markdown */
+.ed-textarea {
+  flex: 1;
+  width: 100%;
+  min-height: 320px;
+  border: 0;
+  resize: none;
+  padding: 0.25rem 0 2rem;
+  background: transparent;
+  color: var(--sl-color-white);
+  font-family: var(--sl-font-mono);
+  font-size: 0.88rem;
+  line-height: 1.72;
+}
+
+.ed-textarea:focus {
+  outline: none;
+}
+
+.ed-textarea::placeholder {
+  color: var(--sl-color-gray-4);
+}
+
+/* Правая панель превью */
+.ed-preview {
+  flex: 1;
+  min-height: 0;
+  padding: 1.25rem 1.75rem 2.5rem;
+  overflow-y: auto;
+  overflow-x: auto;
+}
+
+.ed-workspace[data-view='preview'] .ed-preview {
+  width: 100%;
+  max-width: 52rem;
+  margin-inline: auto;
+}
+
+.ed-preview > h1:first-child {
+  margin-top: 0;
+  margin-bottom: 1rem;
+  font-size: clamp(1.45rem, 1.2rem + 0.8vw, 1.9rem);
+}
+
+/* --------------------------------------------------------------------------
+   Нижняя строка публикации (статус-бар)
+   -------------------------------------------------------------------------- */
+.ed-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  padding: 0.55rem 0.75rem;
+  border-top: 1px solid var(--sl-color-hairline);
+  background: var(--sl-color-bg-sidebar);
+  flex-shrink: 0;
+}
+
+.ed-footer-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.ed-footer-summary {
+  flex: 2 1 220px;
+  height: 34px;
+}
+
+.ed-footer-extra {
+  flex: 1 1 160px;
+}
+
+.ed-footer-extra[hidden] {
+  display: none;
+}
+
+.ed-footer-extra .ed-input {
+  height: 34px;
+}
+
+.ed-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.ed-turnstile {
+  width: 100%;
+  padding-top: 0.35rem;
+}
+
+.ed-turnstile[hidden] {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   Адаптивность для узких экранов
+   -------------------------------------------------------------------------- */
 @media (max-width: 900px) {
+  .ed-window {
+    height: auto;
+    min-height: 75vh;
+  }
+
   .ed-workspace {
     grid-template-columns: 1fr;
+    min-height: 460px;
   }
 
-  .ed-mobile-tabs {
-    display: flex;
+  .ed-pane--edit {
+    border-right: 0;
   }
 
-  .ed-workspace[data-tab='edit'] .ed-pane--preview,
-  .ed-workspace[data-tab='preview'] .ed-pane--edit {
+  .ed-workspace[data-view='split'] .ed-pane--preview {
     display: none;
+  }
+
+  #view-split-btn {
+    display: none;
+  }
+
+  .ed-doc-body,
+  .ed-preview {
+    padding: 1rem 1rem 1.5rem;
+  }
+
+  .ed-prop-row {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
   }
 }

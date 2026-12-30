@@ -18,7 +18,7 @@ const editorConfig = {
 
 <StarlightPage
   frontmatter={{
-    title: 'Редактор конспектов',
+    title: 'Редактор',
     description: 'Встроенный редактор Markdown с живым превью KaTeX и Mermaid.',
     template: 'splash',
     editUrl: false,
@@ -26,192 +26,236 @@ const editorConfig = {
   }}
 >
   <div class="ed-shell ed-page-override not-content" data-pagefind-ignore>
-    <div class="ed-topbar">
-      <div class="ed-topbar-left">
-        <a id="back-article-link" class="ed-btn" href={`${baseUrl}/`}>← На главную вики</a>
-        <div class="ed-mode-switch" role="group" aria-label="Режим редактора">
-          <button type="button" id="mode-edit-btn" class="ed-mode-btn" aria-pressed="true">
-            Правка статьи
-          </button>
-          <button type="button" id="mode-new-btn" class="ed-mode-btn" aria-pressed="false">
-            Новый конспект
-          </button>
+    <div class="ed-window">
+      <!-- Верхняя панель вкладок и режимов (в духе Obsidian) -->
+      <div class="ed-topbar">
+        <div class="ed-topbar-left">
+          <a id="back-article-link" class="ed-ghost-btn" href={`${baseUrl}/`}>← Вики</a>
+          <span class="ed-sep" aria-hidden="true"></span>
+          <div class="ed-segmented" role="group" aria-label="Режим редактора">
+            <button type="button" id="mode-edit-btn" class="ed-seg-btn" aria-pressed="true">
+              Правка статьи
+            </button>
+            <button type="button" id="mode-new-btn" class="ed-seg-btn" aria-pressed="false">
+              Новый конспект
+            </button>
+          </div>
+        </div>
+
+        <div class="ed-topbar-right">
+          <div class="ed-segmented ed-view-switch" role="group" aria-label="Вид редактора">
+            <button type="button" id="view-edit-btn" class="ed-seg-btn" aria-pressed="false">
+              Исходник
+            </button>
+            <button type="button" id="view-split-btn" class="ed-seg-btn" aria-pressed="true">
+              Сплит
+            </button>
+            <button type="button" id="view-preview-btn" class="ed-seg-btn" aria-pressed="false">
+              Чтение
+            </button>
+          </div>
+
+          <div id="auth-box" class="ed-auth-box" hidden>
+            <button type="button" id="github-login-btn" class="ed-btn ed-btn--primary" hidden>
+              Войти через GitHub
+            </button>
+            <span id="user-chip" class="ed-user-chip" hidden>
+              <img id="user-avatar" class="ed-user-avatar" alt="" />
+              <span id="user-login"></span>
+            </span>
+            <button type="button" id="github-logout-btn" class="ed-ghost-btn" hidden>
+              Выйти
+            </button>
+          </div>
         </div>
       </div>
 
-      <div class="ed-topbar-right">
-        <div id="auth-box" class="ed-auth-box" hidden>
-          <button type="button" id="github-login-btn" class="ed-btn ed-btn--primary" hidden>
-            Войти через GitHub
-          </button>
-          <span id="user-chip" class="ed-user-chip" hidden>
-            <img id="user-avatar" class="ed-user-avatar" alt="" />
-            <span id="user-login"></span>
-          </span>
-          <button type="button" id="github-logout-btn" class="ed-tool-btn" hidden>
-            Выйти
-          </button>
+      <!-- Фиксированная по высоте строка пути файла (0px скачка при переключении режимов) -->
+      <div class="ed-pathbar">
+        <div id="edit-path-bar" class="ed-pathbar-read">
+          <span class="ed-path-icon" aria-hidden="true">📄</span>
+          <code id="target-path-code" class="ed-path-code">…</code>
         </div>
-      </div>
-    </div>
 
-    <div id="ed-banner" class="ed-banner" hidden></div>
-
-    <section class="ed-card">
-      <div id="create-fields" class="ed-grid" style="margin-bottom: 0.75rem;" hidden>
-        <div class="ed-field">
-          <label for="subject-select">Предмет</label>
-          <select id="subject-select" class="ed-select">
+        <div id="create-fields" class="ed-pathbar-create" hidden>
+          <span class="ed-path-prefix">subjects /</span>
+          <select id="subject-select" class="ed-select ed-select--compact" aria-label="Предмет">
             <option value="__new__">+ Новый предмет…</option>
           </select>
-        </div>
-        <div class="ed-field" id="new-subject-wrap" hidden>
-          <label for="new-subject-input">Папка предмета (латиница, kebab-case)</label>
-          <input
-            id="new-subject-input"
-            class="ed-input"
-            type="text"
-            placeholder="например: linear-algebra"
-          />
-        </div>
-        <div class="ed-field">
-          <label for="kind-select">Раздел</label>
-          <select id="kind-select" class="ed-select">
-            <option value="lectures">Лекция (lectures/)</option>
-            <option value="practices">Практика (practices/)</option>
-            <option value="index">Главная страница предмета (index.md)</option>
+          <div id="new-subject-wrap" class="ed-inline-wrap" hidden>
+            <input
+              id="new-subject-input"
+              class="ed-input ed-input--compact"
+              type="text"
+              placeholder="slug-предмета"
+              aria-label="Папка нового предмета"
+            />
+          </div>
+          <span class="ed-path-slash">/</span>
+          <select id="kind-select" class="ed-select ed-select--compact" aria-label="Раздел">
+            <option value="lectures">lectures</option>
+            <option value="practices">practices</option>
+            <option value="index">index.md</option>
           </select>
-        </div>
-        <div class="ed-field" id="filename-wrap">
-          <label for="filename-input">Имя файла (без .md)</label>
-          <input
-            id="filename-input"
-            class="ed-input"
-            type="text"
-            placeholder="например: 02-limits"
-            value="01-intro"
-          />
-        </div>
-      </div>
-
-      <div class="ed-grid">
-        <div class="ed-field">
-          <label for="fm-title">Заголовок (title) *</label>
-          <input
-            id="fm-title"
-            class="ed-input"
-            type="text"
-            placeholder="Лекция 1. Название темы"
-            required
-          />
-        </div>
-        <div class="ed-field">
-          <label for="fm-description">Краткое описание (для поиска)</label>
-          <input
-            id="fm-description"
-            class="ed-input"
-            type="text"
-            placeholder="1–2 предложения о содержании"
-          />
-        </div>
-        <div class="ed-field">
-          <label for="fm-status">Статус материала</label>
-          <select id="fm-status" class="ed-select">
-            <option value="AI-draft">AI-draft (черновик)</option>
-            <option value="Verified">Verified (проверено)</option>
-            <option value="">Не указывать</option>
-          </select>
-        </div>
-        <div class="ed-field">
-          <label for="fm-source">Источник</label>
-          <input
-            id="fm-source"
-            class="ed-input"
-            type="text"
-            placeholder="Слайды лекции / ссылка"
-          />
-        </div>
-        <div class="ed-field">
-          <label for="fm-order">Порядок в меню (число)</label>
-          <input id="fm-order" class="ed-input" type="number" min="1" placeholder="1" />
+          <div id="filename-wrap" class="ed-inline-wrap">
+            <span class="ed-path-slash">/</span>
+            <input
+              id="filename-input"
+              class="ed-input ed-input--compact"
+              type="text"
+              placeholder="01-intro"
+              value="01-intro"
+              aria-label="Имя файла без .md"
+            />
+            <span class="ed-path-ext">.md</span>
+          </div>
         </div>
       </div>
 
-      <div class="ed-path-preview">
-        Файл в репозитории: <code id="target-path-code">…</code>
-      </div>
-    </section>
+      <div id="ed-banner" class="ed-banner" hidden></div>
 
-    <div class="ed-mobile-tabs">
-      <button type="button" id="tab-edit" class="ed-btn" aria-pressed="true">Редактор</button>
-      <button type="button" id="tab-preview" class="ed-btn" aria-pressed="false">Превью</button>
-    </div>
+      <!-- Основная рабочая область (Исходник | Превью) -->
+      <section id="ed-workspace" class="ed-workspace" data-view="split">
+        <div class="ed-pane ed-pane--edit">
+          <div class="ed-ribbon">
+            <div class="ed-ribbon-tools">
+              <button type="button" class="ed-tool-btn" data-insert="h2" title="Заголовок H2">H2</button>
+              <button type="button" class="ed-tool-btn" data-insert="bold" title="Жирный"><strong>B</strong></button>
+              <button type="button" class="ed-tool-btn" data-insert="italic" title="Курсив"><em>I</em></button>
+              <span class="ed-ribbon-sep" aria-hidden="true"></span>
+              <button type="button" class="ed-tool-btn" data-insert="inline-math" title="Строчная формула">$…$</button>
+              <button type="button" class="ed-tool-btn" data-insert="block-math" title="Блочная формула">$$…$$</button>
+              <span class="ed-ribbon-sep" aria-hidden="true"></span>
+              <button type="button" class="ed-tool-btn" data-insert="note" title="Выноска">:::note</button>
+              <button type="button" class="ed-tool-btn" data-insert="details" title="Спойлер">Спойлер</button>
+              <button type="button" class="ed-tool-btn" data-insert="mermaid" title="Диаграмма Mermaid">Mermaid</button>
+            </div>
+          </div>
 
-    <section id="ed-workspace" class="ed-workspace" data-tab="edit">
-      <div class="ed-pane ed-pane--edit">
-        <div class="ed-toolbar">
-          <span class="ed-pane-title">Markdown</span>
-          <button type="button" class="ed-tool-btn" data-insert="h2">H2</button>
-          <button type="button" class="ed-tool-btn" data-insert="bold">B</button>
-          <button type="button" class="ed-tool-btn" data-insert="italic">I</button>
-          <button type="button" class="ed-tool-btn" data-insert="inline-math">$…$</button>
-          <button type="button" class="ed-tool-btn" data-insert="block-math">$$…$$</button>
-          <button type="button" class="ed-tool-btn" data-insert="note">:::note</button>
-          <button type="button" class="ed-tool-btn" data-insert="details">Спойлер</button>
-          <button type="button" class="ed-tool-btn" data-insert="mermaid">Mermaid</button>
+          <div class="ed-doc-body">
+            <!-- Встроенный заголовок документа как в Obsidian -->
+            <input
+              id="fm-title"
+              class="ed-inline-title"
+              type="text"
+              placeholder="Название конспекта…"
+              aria-label="Заголовок (title)"
+              required
+            />
+
+            <!-- Сворачиваемая панель свойств (Obsidian Properties) -->
+            <div class="ed-props">
+              <button
+                type="button"
+                id="props-toggle-btn"
+                class="ed-props-toggle"
+                aria-expanded="false"
+                aria-controls="props-panel"
+              >
+                <span class="ed-props-chevron" aria-hidden="true">▸</span>
+                <span>Свойства</span>
+                <span id="props-summary" class="ed-props-summary"></span>
+              </button>
+
+              <div id="props-panel" class="ed-props-table" hidden>
+                <div class="ed-prop-row">
+                  <label class="ed-prop-key" for="fm-description">Описание</label>
+                  <input
+                    id="fm-description"
+                    class="ed-prop-val ed-input"
+                    type="text"
+                    placeholder="1–2 предложения для поиска"
+                  />
+                </div>
+                <div class="ed-prop-row">
+                  <label class="ed-prop-key" for="fm-status">Статус</label>
+                  <select id="fm-status" class="ed-prop-val ed-select">
+                    <option value="AI-draft">AI-draft (черновик)</option>
+                    <option value="Verified">Verified (проверено)</option>
+                    <option value="">Не указывать</option>
+                  </select>
+                </div>
+                <div class="ed-prop-row">
+                  <label class="ed-prop-key" for="fm-source">Источник</label>
+                  <input
+                    id="fm-source"
+                    class="ed-prop-val ed-input"
+                    type="text"
+                    placeholder="Слайды лекции / ссылка"
+                  />
+                </div>
+                <div class="ed-prop-row">
+                  <label class="ed-prop-key" for="fm-order">Порядок</label>
+                  <input
+                    id="fm-order"
+                    class="ed-prop-val ed-input"
+                    type="number"
+                    min="1"
+                    placeholder="1"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <textarea
+              id="md-body"
+              class="ed-textarea"
+              spellcheck="true"
+              placeholder="Пишите конспект в обычном Markdown…"
+            ></textarea>
+          </div>
         </div>
-        <textarea
-          id="md-body"
-          class="ed-textarea"
-          spellcheck="true"
-          placeholder="Пишите конспект в обычном Markdown…"
-        ></textarea>
-      </div>
 
-      <div class="ed-pane ed-pane--preview">
-        <div class="ed-toolbar">
-          <span class="ed-pane-title">Живое превью (KaTeX + Mermaid)</span>
+        <div class="ed-pane ed-pane--preview">
+          <div class="ed-ribbon ed-ribbon--preview">
+            <span class="ed-pane-label">Превью</span>
+            <span class="ed-pane-hint">KaTeX · Mermaid</span>
+          </div>
+          <div id="md-preview" class="ed-preview sl-markdown-content"></div>
         </div>
-        <div id="md-preview" class="ed-preview sl-markdown-content"></div>
-      </div>
-    </section>
+      </section>
 
-    <section class="ed-card">
-      <div class="ed-submit-row">
-        <div class="ed-field" id="author-field-wrap">
-          <label for="submit-author">Кто вы (имя или @telegram, опционально)</label>
-          <input
-            id="submit-author"
-            class="ed-input"
-            type="text"
-            placeholder="Например: Иван П. / @ivan"
-          />
-        </div>
-        <div class="ed-field">
-          <label for="submit-summary">Что изменили / добавили *</label>
+      <!-- Нижняя строка сохранения (в стиле статус-бара Obsidian) -->
+      <footer class="ed-footer">
+        <div class="ed-footer-inputs">
           <input
             id="submit-summary"
-            class="ed-input"
+            class="ed-input ed-footer-summary"
             type="text"
-            placeholder="Исправлена формула предела / добавлена лекция 2"
+            placeholder="Что изменили / добавили… *"
+            aria-label="Описание изменений"
             required
           />
+          <div id="author-field-wrap" class="ed-footer-extra">
+            <input
+              id="submit-author"
+              class="ed-input"
+              type="text"
+              placeholder="Имя или @telegram (опц.)"
+              aria-label="Кто вы"
+            />
+          </div>
+          <div id="passphrase-wrap" class="ed-footer-extra" hidden>
+            <input
+              id="submit-passphrase"
+              class="ed-input"
+              type="password"
+              placeholder="Код доступа *"
+              aria-label="Код доступа"
+            />
+          </div>
         </div>
-        <div class="ed-field" id="passphrase-wrap" hidden>
-          <label for="submit-passphrase">Код доступа *</label>
-          <input id="submit-passphrase" class="ed-input" type="password" placeholder="Код потока" />
+
+        <div class="ed-footer-actions">
+          <button type="button" id="copy-btn" class="ed-ghost-btn">Копировать .md</button>
+          <button type="button" id="submit-btn" class="ed-btn ed-btn--primary">
+            Сохранить новую версию
+          </button>
         </div>
-      </div>
 
-      <div id="turnstile-wrap" style="margin-top: 0.75rem;" hidden></div>
-
-      <div class="ed-actions" style="margin-top: 0.9rem;">
-        <button type="button" id="submit-btn" class="ed-btn ed-btn--primary">
-          Сохранить новую версию
-        </button>
-        <button type="button" id="copy-btn" class="ed-btn">Скопировать Markdown</button>
-      </div>
-    </section>
+        <div id="turnstile-wrap" class="ed-turnstile" hidden></div>
+      </footer>
+    </div>
   </div>
 
   <script id="editor-config" type="application/json" set:html={JSON.stringify(editorConfig)} />
@@ -226,6 +270,15 @@ const editorConfig = {
 
 <style is:global>
   :has(.ed-page-override) {
-    --sl-content-width: 90rem;
+    --sl-content-width: 96rem;
+  }
+
+  .main-pane:has(.ed-page-override) .content-panel:first-child {
+    display: none;
+  }
+
+  .main-pane:has(.ed-page-override) .content-panel {
+    border-top: 0;
+    padding-block: 0.75rem 1.25rem;
   }
 </style>

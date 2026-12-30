@@ -5,6 +5,7 @@ import {
   renderMermaidIn,
   serializeMarkdownFile,
 } from './markdown-render';
+import { initCustomSelects, syncCustomSelect } from './custom-select';
 
 interface EditorConfig {
   apiUrl: string;
@@ -138,6 +139,7 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
   const userLoginEl = $<HTMLSpanElement>('user-login');
   const githubLogoutBtn = $<HTMLButtonElement>('github-logout-btn');
 
+  const editPathBarEl = $<HTMLDivElement>('edit-path-bar');
   const createFieldsEl = $<HTMLDivElement>('create-fields');
   const subjectSelectEl = $<HTMLSelectElement>('subject-select');
   const newSubjectWrapEl = $<HTMLDivElement>('new-subject-wrap');
@@ -146,6 +148,10 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
   const filenameWrapEl = $<HTMLDivElement>('filename-wrap');
   const filenameInputEl = $<HTMLInputElement>('filename-input');
   const pathPreviewEl = $<HTMLElement>('target-path-code');
+
+  const propsToggleBtn = $<HTMLButtonElement>('props-toggle-btn');
+  const propsPanelEl = $<HTMLDivElement>('props-panel');
+  const propsSummaryEl = $<HTMLSpanElement>('props-summary');
 
   const titleEl = $<HTMLInputElement>('fm-title');
   const descEl = $<HTMLInputElement>('fm-description');
@@ -156,8 +162,9 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
   const bodyEl = $<HTMLTextAreaElement>('md-body');
   const previewEl = $<HTMLDivElement>('md-preview');
   const workspaceEl = $<HTMLDivElement>('ed-workspace');
-  const tabEditBtn = $<HTMLButtonElement>('tab-edit');
-  const tabPreviewBtn = $<HTMLButtonElement>('tab-preview');
+  const viewEditBtn = $<HTMLButtonElement>('view-edit-btn');
+  const viewSplitBtn = $<HTMLButtonElement>('view-split-btn');
+  const viewPreviewBtn = $<HTMLButtonElement>('view-preview-btn');
 
   const authorFieldWrapEl = $<HTMLDivElement>('author-field-wrap');
   const authorEl = $<HTMLInputElement>('submit-author');
@@ -249,16 +256,32 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
     return `src/content/docs/subjects/${subj}/${kind}/${fileSlug}.md`;
   };
 
+  const updatePropsSummary = () => {
+    const parts: string[] = [];
+    if (statusEl.value) parts.push(statusEl.value);
+    if (orderEl.value.trim()) parts.push(`#${orderEl.value.trim()}`);
+    if (sourceEl.value.trim()) parts.push('источник указан');
+    propsSummaryEl.textContent = parts.length > 0 ? `· ${parts.join(' · ')}` : '';
+  };
+
+  const setView = (nextView: 'edit' | 'split' | 'preview') => {
+    workspaceEl.dataset.view = nextView;
+    viewEditBtn.setAttribute('aria-pressed', String(nextView === 'edit'));
+    viewSplitBtn.setAttribute('aria-pressed', String(nextView === 'split'));
+    viewPreviewBtn.setAttribute('aria-pressed', String(nextView === 'preview'));
+    if (nextView !== 'edit') schedulePreview();
+  };
+
   const updatePathUI = () => {
     const targetPath = computeTargetPath();
     pathPreviewEl.textContent = targetPath || 'не выбран';
     const articleUrl = mode === 'edit' && targetPath ? repoPathToArticleUrl(config.baseUrl, targetPath) : null;
     if (articleUrl) {
       backArticleLink.href = articleUrl;
-      backArticleLink.textContent = '← Вернуться к статье';
+      backArticleLink.textContent = '← К статье';
     } else {
       backArticleLink.href = `${config.baseUrl}/`;
-      backArticleLink.textContent = '← На главную вики';
+      backArticleLink.textContent = '← Вики';
     }
   };
 
@@ -294,6 +317,7 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
     mode = nextMode;
     modeEditBtn.setAttribute('aria-pressed', String(mode === 'edit'));
     modeNewBtn.setAttribute('aria-pressed', String(mode === 'create'));
+    editPathBarEl.hidden = mode === 'create';
     createFieldsEl.hidden = mode !== 'create';
 
     if (mode === 'create' && !bodyEl.value.trim()) {
@@ -305,8 +329,10 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
       orderEl.value = '1';
       extraFrontmatterLines = [];
       bodyEl.value = isIndex ? DEFAULT_COURSE_BODY : DEFAULT_LECTURE_BODY;
+      syncCustomSelect(statusEl);
       schedulePreview();
     }
+    updatePropsSummary();
     updatePathUI();
   };
 
@@ -320,7 +346,7 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
       for (const s of subjects) {
         const opt = document.createElement('option');
         opt.value = s.slug;
-        opt.textContent = `${s.title} (${s.slug})`;
+        opt.textContent = s.title;
         subjectSelectEl.appendChild(opt);
       }
       const newOpt = document.createElement('option');
@@ -370,6 +396,8 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
       orderEl.value = parsed.fm.sidebarOrder;
       extraFrontmatterLines = parsed.fm.extraLines;
       bodyEl.value = parsed.body;
+      syncCustomSelect(statusEl);
+      updatePropsSummary();
       schedulePreview();
 
       if (ref) {
@@ -544,17 +572,23 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
     }
   });
 
-  tabEditBtn.addEventListener('click', () => {
-    workspaceEl.dataset.tab = 'edit';
-    tabEditBtn.setAttribute('aria-pressed', 'true');
-    tabPreviewBtn.setAttribute('aria-pressed', 'false');
+  propsToggleBtn.addEventListener('click', () => {
+    const expanded = propsToggleBtn.getAttribute('aria-expanded') === 'true';
+    propsToggleBtn.setAttribute('aria-expanded', String(!expanded));
+    propsPanelEl.hidden = expanded;
   });
-  tabPreviewBtn.addEventListener('click', () => {
-    workspaceEl.dataset.tab = 'preview';
-    tabEditBtn.setAttribute('aria-pressed', 'false');
-    tabPreviewBtn.setAttribute('aria-pressed', 'true');
-    schedulePreview();
-  });
+
+  statusEl.addEventListener('change', updatePropsSummary);
+  sourceEl.addEventListener('input', updatePropsSummary);
+  orderEl.addEventListener('input', updatePropsSummary);
+
+  viewEditBtn.addEventListener('click', () => setView('edit'));
+  viewSplitBtn.addEventListener('click', () => setView('split'));
+  viewPreviewBtn.addEventListener('click', () => setView('preview'));
+
+  if (window.matchMedia('(max-width: 900px)').matches) {
+    setView('edit');
+  }
 
   document.querySelectorAll<HTMLButtonElement>('[data-insert]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -692,6 +726,8 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
     }
   });
 
+  initCustomSelects();
+
   await loadSubjects();
   await checkWorkerHealth();
 
@@ -703,6 +739,7 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
 
   if (querySubject && Array.from(subjectSelectEl.options).some((o) => o.value === querySubject)) {
     subjectSelectEl.value = querySubject;
+    syncCustomSelect(subjectSelectEl);
   }
 
   if (queryMode === 'new' || !queryPath) {

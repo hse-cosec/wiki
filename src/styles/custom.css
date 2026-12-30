@@ -107,6 +107,50 @@ site-search button[data-open-modal]:hover {
   border-color: var(--sl-color-accent);
 }
 
+.wiki-theme-toggle-wrap {
+  display: inline-flex;
+  align-items: center;
+}
+
+.wiki-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 9px;
+  background: var(--wiki-surface-subtle);
+  color: var(--sl-color-gray-2);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.wiki-theme-toggle:hover {
+  border-color: var(--sl-color-accent);
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-accent-high);
+}
+
+.wiki-theme-toggle:focus-visible {
+  outline: none;
+  border-color: var(--sl-color-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--sl-color-accent) 24%, transparent);
+}
+
+.wiki-theme-icon {
+  display: none;
+}
+
+:root[data-theme='dark'] .wiki-theme-icon--sun {
+  display: block;
+}
+
+:root[data-theme='light'] .wiki-theme-icon--moon {
+  display: block;
+}
+
 /* --------------------------------------------------------------------------
    Боковое меню (в духе оглавления Яндекс Хэндбуков)
    -------------------------------------------------------------------------- */
@@ -908,28 +952,20 @@ starlight-toc a[aria-current='true'] {
   box-shadow: var(--wiki-card-shadow-hover);
 }
 
-.hb-course-top {
+.hb-course-head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 0.75rem;
-}
-
-.hb-course-tag {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.24rem 0.65rem;
-  border-radius: 8px;
-  background: var(--sl-color-accent-low);
-  color: var(--sl-color-accent-high);
-  font-size: 0.78rem;
-  font-weight: 700;
 }
 
 .hb-course-badge {
   font-size: 0.78rem;
   font-weight: 600;
   color: var(--sl-color-gray-3);
+  white-space: nowrap;
+  padding-top: 0.28rem;
+  flex-shrink: 0;
 }
 
 .hb-course-title {
