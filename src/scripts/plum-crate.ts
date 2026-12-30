@@ -5,31 +5,60 @@ interface PlumSpec {
   rot: [number, number, number];
   scale: number;
   leaf: boolean;
+  shade: number;
   delay: number;
+  spreadStart: number;
   vx: number;
   vy: number;
   vz: number;
   gravity: number;
+  outside?: boolean;
+}
+
+interface LooseLeafSpec {
+  pos: [number, number, number];
+  rot: [number, number, number];
+  scale: number;
+  delay: number;
+  vx: number;
+  vy: number;
+  vz: number;
+  swayAmp: number;
+  swayPhase: number;
 }
 
 const PLUM_SPECS: PlumSpec[] = [
-  // Нижний слой — строго внутри внутренних стенок ящика (|x|+r < 1.18, |z|+r < 0.82)
-  { pos: [-0.72, 0.08, -0.34], rot: [0.22, 0.5, 0.14], scale: 0.96, leaf: false, delay: 0.18, vx: -3.6, vy: 5.2, vz: 0.9, gravity: 4.0 },
-  { pos: [0.0, 0.06, -0.36], rot: [-0.18, 1.1, -0.2], scale: 0.98, leaf: false, delay: 0.22, vx: -0.5, vy: 5.6, vz: 1.1, gravity: 4.2 },
-  { pos: [0.72, 0.08, -0.32], rot: [0.2, -0.7, 0.22], scale: 0.95, leaf: false, delay: 0.2, vx: 3.1, vy: 5.3, vz: 0.8, gravity: 4.1 },
-  { pos: [-0.7, 0.1, 0.34], rot: [-0.22, 0.8, -0.18], scale: 0.96, leaf: false, delay: 0.16, vx: -4.2, vy: 5.0, vz: 1.4, gravity: 3.9 },
-  { pos: [0.02, 0.08, 0.36], rot: [0.14, -0.4, 0.15], scale: 0.98, leaf: false, delay: 0.24, vx: -1.3, vy: 5.4, vz: 1.5, gravity: 4.2 },
-  { pos: [0.71, 0.1, 0.34], rot: [0.18, 1.4, -0.12], scale: 0.94, leaf: false, delay: 0.17, vx: 2.7, vy: 5.1, vz: 1.3, gravity: 4.0 },
-  // Верхняя горка — внутри периметра стенок, аккуратно возвышается над краем без пересечений
-  { pos: [-0.66, 0.64, -0.02], rot: [0.2, 0.6, -0.24], scale: 1.0, leaf: true, delay: 0.0, vx: -4.8, vy: 4.9, vz: 1.4, gravity: 4.2 },
-  { pos: [-0.34, 0.72, -0.28], rot: [0.16, 0.4, -0.14], scale: 1.02, leaf: true, delay: 0.02, vx: -3.2, vy: 5.4, vz: 1.2, gravity: 4.4 },
-  { pos: [0.34, 0.72, -0.26], rot: [-0.14, 0.9, 0.14], scale: 1.02, leaf: true, delay: 0.03, vx: 2.2, vy: 5.5, vz: 1.3, gravity: 4.5 },
-  { pos: [0.66, 0.64, 0.02], rot: [0.2, -0.8, 0.24], scale: 1.0, leaf: true, delay: 0.04, vx: 3.8, vy: 5.0, vz: 1.2, gravity: 4.3 },
-  { pos: [-0.34, 0.68, 0.28], rot: [0.18, -0.3, -0.12], scale: 1.0, leaf: true, delay: 0.06, vx: -3.6, vy: 5.2, vz: 1.8, gravity: 4.4 },
-  { pos: [0.36, 0.68, 0.28], rot: [-0.16, 1.3, 0.16], scale: 1.0, leaf: true, delay: 0.08, vx: 2.4, vy: 5.1, vz: 1.7, gravity: 4.3 },
-  // Верхушка горки по центру (полностью выше верхнего края ящика)
-  { pos: [-0.16, 1.04, -0.02], rot: [0.1, -0.4, -0.08], scale: 1.04, leaf: true, delay: 0.01, vx: -2.2, vy: 5.8, vz: 1.6, gravity: 4.6 },
-  { pos: [0.22, 0.98, 0.06], rot: [-0.12, 1.2, 0.14], scale: 1.02, leaf: true, delay: 0.05, vx: 1.4, vy: 5.5, vz: 1.8, gravity: 4.5 },
+  // Нижний слой строго внутри ящика (|x|+r < 1.24, |z|+r < 0.84) — поднимаются волной 3
+  { pos: [-0.8, 0.02, -0.36], rot: [0.24, 0.5, 0.16], scale: 0.94, leaf: false, shade: 0, delay: 0.28, spreadStart: 0.22, vx: -6.2, vy: 5.8, vz: -0.6, gravity: 4.0 },
+  { pos: [0.04, 0.0, -0.4], rot: [-0.18, 1.1, -0.22], scale: 0.98, leaf: false, shade: 2, delay: 0.34, spreadStart: 0.22, vx: -1.4, vy: 6.6, vz: -0.9, gravity: 4.2 },
+  { pos: [0.82, 0.04, -0.34], rot: [0.22, -0.7, 0.24], scale: 0.92, leaf: false, shade: 1, delay: 0.31, spreadStart: 0.22, vx: 5.4, vy: 6.0, vz: -0.4, gravity: 4.1 },
+  { pos: [-0.76, 0.06, 0.36], rot: [-0.22, 0.8, -0.18], scale: 0.95, leaf: false, shade: 3, delay: 0.25, spreadStart: 0.22, vx: -7.8, vy: 5.3, vz: 2.2, gravity: 3.9 },
+  { pos: [0.78, 0.05, 0.34], rot: [0.18, 1.4, -0.14], scale: 0.96, leaf: false, shade: 0, delay: 0.27, spreadStart: 0.22, vx: 6.2, vy: 5.5, vz: 2.4, gravity: 4.0 },
+
+  // Средний слой внутри периметра — разлетаются широким веером (волна 2)
+  { pos: [-0.78, 0.58, -0.02], rot: [0.26, 0.6, -0.34], scale: 1.0, leaf: true, shade: 1, delay: 0.1, spreadStart: 0.12, vx: -9.4, vy: 4.6, vz: 1.6, gravity: 4.1 },
+  { pos: [-0.24, 0.66, -0.34], rot: [0.14, 0.35, -0.12], scale: 1.08, leaf: true, shade: 0, delay: 0.14, spreadStart: 0.12, vx: -4.6, vy: 6.8, vz: -0.8, gravity: 4.5 },
+  { pos: [0.46, 0.64, -0.26], rot: [-0.16, 0.95, 0.18], scale: 0.96, leaf: true, shade: 3, delay: 0.16, spreadStart: 0.12, vx: 4.2, vy: 6.4, vz: -0.5, gravity: 4.4 },
+  { pos: [0.8, 0.56, 0.06], rot: [0.22, -0.85, 0.32], scale: 0.98, leaf: true, shade: 2, delay: 0.12, spreadStart: 0.12, vx: 7.2, vy: 4.8, vz: 1.4, gravity: 4.2 },
+  { pos: [-0.42, 0.62, 0.32], rot: [0.2, -0.3, -0.16], scale: 1.04, leaf: false, shade: 2, delay: 0.18, spreadStart: 0.14, vx: -6.8, vy: 5.2, vz: 3.4, gravity: 4.3 },
+  { pos: [0.24, 0.6, 0.34], rot: [-0.18, 1.3, 0.16], scale: 0.94, leaf: true, shade: 1, delay: 0.2, spreadStart: 0.14, vx: 3.4, vy: 5.0, vz: 3.8, gravity: 4.2 },
+
+  // Верхние акцентные сливы — срываются первыми в разные стороны и по разной глубине (волна 1)
+  { pos: [-0.36, 0.98, 0.02], rot: [0.14, -0.45, -0.2], scale: 1.12, leaf: true, shade: 3, delay: 0.0, spreadStart: 0.06, vx: -8.6, vy: 6.1, vz: 2.8, gravity: 4.6 },
+  { pos: [0.32, 0.96, -0.06], rot: [-0.12, 1.15, 0.22], scale: 1.06, leaf: true, shade: 0, delay: 0.03, spreadStart: 0.06, vx: 6.4, vy: 6.5, vz: 1.8, gravity: 4.7 },
+  { pos: [-0.02, 1.16, 0.14], rot: [0.08, 0.2, -0.06], scale: 1.15, leaf: true, shade: 1, delay: 0.02, spreadStart: 0.05, vx: -2.4, vy: 7.2, vz: 4.2, gravity: 4.8 },
+
+  // Две свободные сливы, лежащие рядом с ящиком — разбивают силуэт и добавляют объём сцене
+  { pos: [-1.96, -0.34, 0.62], rot: [0.35, 0.4, 1.18], scale: 0.92, leaf: true, shade: 1, delay: 0.04, spreadStart: 0.02, vx: -8.2, vy: 3.6, vz: 3.2, gravity: 4.2, outside: true },
+  { pos: [1.92, -0.36, 0.78], rot: [-0.25, -0.6, -1.05], scale: 0.86, leaf: false, shade: 3, delay: 0.08, spreadStart: 0.02, vx: 6.6, vy: 3.4, vz: 3.4, gravity: 4.1, outside: true },
+];
+
+const LOOSE_LEAVES: LooseLeafSpec[] = [
+  { pos: [-0.62, 1.12, 0.12], rot: [0.5, 0.4, -0.6], scale: 1.05, delay: 0.02, vx: -7.4, vy: 4.8, vz: 2.2, swayAmp: 0.55, swayPhase: 0.4 },
+  { pos: [0.54, 1.06, 0.06], rot: [0.4, -1.8, 0.5], scale: 0.95, delay: 0.06, vx: 5.8, vy: 5.2, vz: 1.8, swayAmp: 0.5, swayPhase: 2.1 },
+  { pos: [0.05, 1.32, -0.1], rot: [0.6, 1.2, -0.3], scale: 0.9, delay: 0.04, vx: -2.8, vy: 6.0, vz: 1.4, swayAmp: 0.65, swayPhase: 3.7 },
+  { pos: [-1.72, -0.16, 0.72], rot: [0.8, 0.6, -0.9], scale: 0.85, delay: 0.09, vx: -6.4, vy: 3.9, vz: 2.8, swayAmp: 0.45, swayPhase: 5.0 },
+  { pos: [0.95, 0.92, 0.2], rot: [0.3, -0.9, 0.7], scale: 0.88, delay: 0.13, vx: 4.8, vy: 4.4, vz: 2.6, swayAmp: 0.52, swayPhase: 1.3 },
 ];
 
 function smoothstep(edge0: number, edge1: number, x: number): number {
@@ -61,7 +90,7 @@ async function mountWebGLScene(anchor: HTMLElement, prefersReducedMotion: boolea
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  renderer.toneMappingExposure = 1.14;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const canvas = renderer.domElement;
@@ -73,26 +102,31 @@ async function mountWebGLScene(anchor: HTMLElement, prefersReducedMotion: boolea
   const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 100);
   camera.position.set(0, 0.25, 11);
 
-  scene.add(new THREE.HemisphereLight(0xf5f0ff, 0x7c4a1d, 1.35));
+  scene.add(new THREE.HemisphereLight(0xf6f2ff, 0x7c4a1d, 1.4));
   const keyLight = new THREE.DirectionalLight(0xfff7ed, 2.35);
   keyLight.position.set(-4.5, 7.5, 8);
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0xe9d5ff, 1.9);
+  const rimLight = new THREE.DirectionalLight(0xe9d5ff, 2.0);
   rimLight.position.set(5.5, 4.5, -4);
   scene.add(rimLight);
 
-  const fillLight = new THREE.PointLight(0xd8b4fe, 1.1, 20);
+  const fillLight = new THREE.PointLight(0xd8b4fe, 1.15, 22);
   fillLight.position.set(3, -1, 6);
   scene.add(fillLight);
 
   const stageRoot = new THREE.Group();
   scene.add(stageRoot);
 
-  // Общий статичный контейнер для ящика и слив — одна система координат, ящик не крутится и не режет сливы
+  // Общий статичный контейнер для ящика, тени и слив — одна система координат, ящик не крутится
   const crateRig = new THREE.Group();
-  crateRig.rotation.set(0.22, -0.32, 0);
+  crateRig.rotation.set(0.2, -0.3, 0);
   stageRoot.add(crateRig);
+
+  // Мягкая контактная тень под ящиком и боковыми сливами (заземляет композицию)
+  const shadowPlane = createWebGLShadowPlane(THREE);
+  shadowPlane.position.set(0, -0.73, 0.08);
+  crateRig.add(shadowPlane);
 
   const crate = createWebGLCrate(THREE);
   crateRig.add(crate);
@@ -101,35 +135,38 @@ async function mountWebGLScene(anchor: HTMLElement, prefersReducedMotion: boolea
   const stemGeom = createWebGLStemGeometry(THREE);
   const leafGeom = createWebGLLeafGeometry(THREE);
 
-  const plumMaterials = [0, 1, 2].map(
+  const plumMaterials = [0, 1, 2, 3].map(
     (seed) =>
       new THREE.MeshPhysicalMaterial({
         map: createWebGLPlumTexture(THREE, seed),
-        roughness: 0.34,
+        roughness: seed === 2 ? 0.4 : 0.32,
         metalness: 0.04,
-        clearcoat: 0.56,
-        clearcoatRoughness: 0.26,
-        sheen: 0.48,
-        sheenColor: new THREE.Color('#d8b4fe'),
-        sheenRoughness: 0.55,
+        clearcoat: seed === 2 ? 0.45 : 0.62,
+        clearcoatRoughness: 0.24,
+        sheen: 0.52,
+        sheenColor: new THREE.Color(seed === 3 ? '#f0abfc' : '#d8b4fe'),
+        sheenRoughness: 0.52,
       }),
   );
 
   const stemMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.85 });
-  const leafMat = new THREE.MeshStandardMaterial({
-    color: 0x34a853,
-    roughness: 0.42,
-    side: THREE.DoubleSide,
-  });
+  const leafMats = [0x34a853, 0x22c55e, 0x16a34a].map(
+    (color) =>
+      new THREE.MeshStandardMaterial({
+        color,
+        roughness: 0.42,
+        side: THREE.DoubleSide,
+      }),
+  );
 
   const plums = PLUM_SPECS.map((s, idx) => {
     const group = new THREE.Group();
-    group.add(new THREE.Mesh(plumGeom, plumMaterials[idx % plumMaterials.length]));
+    group.add(new THREE.Mesh(plumGeom, plumMaterials[s.shade % plumMaterials.length]));
     group.add(new THREE.Mesh(stemGeom, stemMat));
     if (s.leaf) {
-      const leaf = new THREE.Mesh(leafGeom, leafMat);
-      leaf.position.set(0.02, 0.49, 0.01);
-      leaf.rotation.set(0.55, idx % 2 === 0 ? 0.4 : -2.2, -0.65);
+      const leaf = new THREE.Mesh(leafGeom, leafMats[idx % leafMats.length]);
+      leaf.position.set(0.02, 0.46, 0.01);
+      leaf.rotation.set(0.5 + (idx % 3) * 0.14, idx % 2 === 0 ? 0.35 + (idx % 4) * 0.25 : -2.1 - (idx % 3) * 0.2, -0.58);
       group.add(leaf);
     }
     group.position.set(...s.pos);
@@ -141,16 +178,26 @@ async function mountWebGLScene(anchor: HTMLElement, prefersReducedMotion: boolea
       restPos: new THREE.Vector3(...s.pos),
       restRot: new THREE.Euler(...s.rot),
       spec: s,
-      spinX: (idx % 2 === 0 ? 1 : -1) * (3.2 + (idx % 4) * 0.7),
-      spinY: (idx % 3 === 0 ? -1 : 1) * (2.6 + (idx % 3) * 0.8),
-      spinZ: (idx % 2 === 0 ? -1 : 1) * (2.4 + (idx % 5) * 0.5),
-      popBoost: 0.7 + (idx % 5) * 0.18,
+      spinX: (idx % 2 === 0 ? 1 : -1) * (3.0 + (idx % 4) * 0.75),
+      spinY: (idx % 3 === 0 ? -1 : 1) * (2.5 + (idx % 3) * 0.85),
+      spinZ: (idx % 2 === 0 ? -1 : 1) * (2.2 + (idx % 5) * 0.55),
+      popBoost: 0.65 + (idx % 5) * 0.2,
+      popDelay: (idx % 6) * 0.045,
     };
+  });
+
+  const looseLeaves = LOOSE_LEAVES.map((l, idx) => {
+    const mesh = new THREE.Mesh(leafGeom, leafMats[(idx + 1) % leafMats.length]);
+    mesh.position.set(...l.pos);
+    mesh.rotation.set(...l.rot);
+    mesh.scale.setScalar(l.scale);
+    crateRig.add(mesh);
+    return { mesh, spec: l };
   });
 
   let targetScroll = 0;
   let currentScroll = 0;
-  let clickImpulse = 0;
+  let clickTimer = 0;
 
   const updateTargetScroll = () => {
     const maxScroll = Math.max(460, Math.min(760, window.innerHeight * 0.85));
@@ -161,7 +208,7 @@ async function mountWebGLScene(anchor: HTMLElement, prefersReducedMotion: boolea
   currentScroll = targetScroll;
 
   anchor.addEventListener('click', () => {
-    clickImpulse = 1;
+    clickTimer = 1;
   });
   window.addEventListener('resize', () => {
     camera.aspect = window.innerWidth / window.innerHeight;
@@ -175,9 +222,10 @@ async function mountWebGLScene(anchor: HTMLElement, prefersReducedMotion: boolea
   const animate = () => {
     rafId = window.requestAnimationFrame(animate);
     const dt = Math.min(clock.getDelta(), 0.05);
+    const elapsed = clock.elapsedTime;
 
-    currentScroll += (targetScroll - currentScroll) * Math.min(1, dt * 8.5);
-    clickImpulse = Math.max(0, clickImpulse - dt * 2.8);
+    currentScroll += (targetScroll - currentScroll) * Math.min(1, dt * 8.0);
+    clickTimer = Math.max(0, clickTimer - dt * 2.2);
 
     const rect = anchor.getBoundingClientRect();
     if (rect.bottom < -window.innerHeight * 0.9 && currentScroll > 0.98) {
@@ -197,22 +245,23 @@ async function mountWebGLScene(anchor: HTMLElement, prefersReducedMotion: boolea
 
     stageRoot.position.set((ndcX * visibleWidth) / 2, (ndcY * visibleHeight) / 2, 0);
     const scale = Math.min(
-      ((rect.width / window.innerWidth) * visibleWidth) / 4.25,
-      ((rect.height / window.innerHeight) * visibleHeight) / 3.65,
+      ((rect.width / window.innerWidth) * visibleWidth) / 4.85,
+      ((rect.height / window.innerHeight) * visibleHeight) / 3.85,
     );
-    stageRoot.scale.setScalar(Math.max(0.42, Math.min(1.16, scale)));
+    stageRoot.scale.setScalar(Math.max(0.4, Math.min(1.08, scale)));
 
     const scrollEffective = prefersReducedMotion ? 0 : currentScroll;
 
     for (let i = 0; i < plums.length; i += 1) {
       const p = plums[i];
-      const rawT = (scrollEffective - p.spec.delay) / 0.72;
+      const rawT = (scrollEffective - p.spec.delay) / 0.66;
       const t = Math.min(1, Math.max(0, rawT));
       const easeT = t * (2 - t);
-      // Сначала сливы вылетают строго вверх над бортом, и только потом расходятся в стороны
-      const spreadT = smoothstep(0.22, 1.0, t);
+      const spreadT = smoothstep(p.spec.spreadStart, 0.94, t);
 
-      const popY = Math.sin(clickImpulse * Math.PI) * 0.45 * p.popBoost;
+      // Разнофазный подскок при клике по ящику
+      const localClick = Math.min(1, Math.max(0, (clickTimer - p.popDelay) / (1 - p.popDelay)));
+      const popY = Math.sin(localClick * Math.PI) * 0.52 * p.popBoost;
 
       p.group.position.set(
         p.restPos.x + p.spec.vx * spreadT,
@@ -220,12 +269,34 @@ async function mountWebGLScene(anchor: HTMLElement, prefersReducedMotion: boolea
         p.restPos.z + p.spec.vz * spreadT,
       );
       p.group.rotation.set(
-        p.restRot.x + p.spinX * spreadT + clickImpulse * 0.4,
+        p.restRot.x + p.spinX * spreadT + Math.sin(localClick * Math.PI) * 0.38,
         p.restRot.y + p.spinY * spreadT,
         p.restRot.z + p.spinZ * spreadT,
       );
-      const endShrink = t > 0.82 ? 1 - ((t - 0.82) / 0.18) * 0.45 : 1;
-      p.group.scale.setScalar(p.spec.scale * (1 + spreadT * 0.12) * endShrink);
+      const endShrink = t > 0.84 ? 1 - ((t - 0.84) / 0.16) * 0.42 : 1;
+      p.group.scale.setScalar(p.spec.scale * (1 + spreadT * 0.1) * endShrink);
+    }
+
+    for (let i = 0; i < looseLeaves.length; i += 1) {
+      const l = looseLeaves[i];
+      const rawT = (scrollEffective - l.spec.delay) / 0.72;
+      const t = Math.min(1, Math.max(0, rawT));
+      const easeT = t * (2 - t);
+      const sway = t > 0.01 ? Math.sin(t * 9 + l.spec.swayPhase) * l.spec.swayAmp * t : 0;
+      const idleBreath = prefersReducedMotion ? 0 : Math.sin(elapsed * 1.8 + l.spec.swayPhase) * 0.05;
+
+      l.mesh.position.set(
+        l.spec.pos[0] + l.spec.vx * easeT + sway,
+        l.spec.pos[1] + l.spec.vy * easeT - 1.15 * easeT * easeT,
+        l.spec.pos[2] + l.spec.vz * easeT,
+      );
+      l.mesh.rotation.set(
+        l.spec.rot[0] + easeT * 4.2 + idleBreath,
+        l.spec.rot[1] + easeT * 3.1,
+        l.spec.rot[2] + Math.sin(t * 8 + l.spec.swayPhase) * 0.9,
+      );
+      const leafFade = t > 0.8 ? 1 - (t - 0.8) / 0.2 : 1;
+      l.mesh.scale.setScalar(l.spec.scale * (t > 0.02 ? 1.15 : 0.85) * leafFade);
     }
 
     renderer.render(scene, camera);
@@ -241,6 +312,46 @@ async function mountWebGLScene(anchor: HTMLElement, prefersReducedMotion: boolea
     },
     { once: true },
   );
+}
+
+function createWebGLShadowPlane(THREE: typeof ThreeNS): ThreeNS.Mesh {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    // Основная тень под ящиком
+    const main = ctx.createRadialGradient(256, 256, 30, 256, 256, 210);
+    main.addColorStop(0, 'rgba(14, 8, 28, 0.42)');
+    main.addColorStop(0.6, 'rgba(14, 8, 28, 0.18)');
+    main.addColorStop(1, 'rgba(14, 8, 28, 0)');
+    ctx.fillStyle = main;
+    ctx.fillRect(0, 0, 512, 512);
+
+    // Маленькие тени под двумя внешними сливами
+    for (const [sx, sy, sr] of [
+      [82, 316, 48],
+      [428, 330, 44],
+    ]) {
+      const sub = ctx.createRadialGradient(sx, sy, 4, sx, sy, sr);
+      sub.addColorStop(0, 'rgba(14, 8, 28, 0.34)');
+      sub.addColorStop(1, 'rgba(14, 8, 28, 0)');
+      ctx.fillStyle = sub;
+      ctx.beginPath();
+      ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  const mat = new THREE.MeshBasicMaterial({
+    map: tex,
+    transparent: true,
+    depthWrite: false,
+  });
+  const geom = new THREE.PlaneGeometry(5.6, 4.2);
+  const mesh = new THREE.Mesh(geom, mat);
+  mesh.rotation.x = -Math.PI / 2;
+  return mesh;
 }
 
 function createWebGLWoodTexture(THREE: typeof ThreeNS): ThreeNS.CanvasTexture {
@@ -276,10 +387,12 @@ function createWebGLPlumTexture(THREE: typeof ThreeNS, seed: number): ThreeNS.Ca
   canvas.height = 256;
   const ctx = canvas.getContext('2d');
   if (ctx) {
+    // 4 оттенка спелых слив: королевский фиолетовый, ягодный, глубокий индиго, тёплая винная слива
     const palettes = [
-      ['#7c2aa6', '#581582', '#31084d'],
-      ['#8b2db8', '#60188c', '#360b54'],
-      ['#6e2396', '#4a126e', '#290742'],
+      ['#8b35c2', '#5b178a', '#2e084b'],
+      ['#9f2fb8', '#681887', '#35094c'],
+      ['#6628a8', '#421275', '#210742'],
+      ['#b0349a', '#731668', '#380938'],
     ];
     const [top, mid, bot] = palettes[seed % palettes.length];
     const grad = ctx.createLinearGradient(0, 0, 0, 256);
@@ -288,13 +401,13 @@ function createWebGLPlumTexture(THREE: typeof ThreeNS, seed: number): ThreeNS.Ca
     grad.addColorStop(1, bot);
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 36; i += 1) {
+    for (let i = 0; i < 40; i += 1) {
       const x = (i * 73 + seed * 41) % 256;
       const y = (i * 59 + seed * 29) % 256;
-      const r = 16 + (i % 22);
+      const r = 14 + (i % 22);
       const bloom = ctx.createRadialGradient(x, y, 1, x, y, r);
-      bloom.addColorStop(0, 'rgba(216, 180, 254, 0.16)');
-      bloom.addColorStop(1, 'rgba(216, 180, 254, 0)');
+      bloom.addColorStop(0, 'rgba(233, 213, 255, 0.17)');
+      bloom.addColorStop(1, 'rgba(233, 213, 255, 0)');
       ctx.fillStyle = bloom;
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -307,13 +420,13 @@ function createWebGLPlumTexture(THREE: typeof ThreeNS, seed: number): ThreeNS.Ca
 }
 
 function createWebGLPlumGeometry(THREE: typeof ThreeNS): ThreeNS.BufferGeometry {
-  const geom = new THREE.SphereGeometry(0.4, 36, 28);
+  const geom = new THREE.SphereGeometry(0.38, 36, 28);
   const pos = geom.attributes.position;
   for (let i = 0; i < pos.count; i += 1) {
     let x = pos.getX(i);
     let y = pos.getY(i);
     let z = pos.getZ(i);
-    const ny = y / 0.4;
+    const ny = y / 0.38;
     const widthProfile =
       1 + 0.06 * Math.sin((ny + 0.25) * Math.PI * 0.65) - (ny < 0 ? 0.08 * ny * ny : 0);
     x *= widthProfile;
@@ -328,7 +441,7 @@ function createWebGLPlumGeometry(THREE: typeof ThreeNS): ThreeNS.BufferGeometry 
     }
     if (ny > 0.78) {
       const topFactor = (ny - 0.78) / 0.22;
-      y -= 0.065 * topFactor * topFactor;
+      y -= 0.06 * topFactor * topFactor;
     }
     pos.setXYZ(i, x, y, z);
   }
@@ -339,7 +452,7 @@ function createWebGLPlumGeometry(THREE: typeof ThreeNS): ThreeNS.BufferGeometry 
 function createWebGLLeafGeometry(THREE: typeof ThreeNS): ThreeNS.BufferGeometry {
   const shape = new THREE.Shape();
   shape.moveTo(0, 0);
-  shape.bezierCurveTo(0.1, 0.08, 0.14, 0.23, 0.02, 0.37);
+  shape.bezierCurveTo(0.1, 0.08, 0.14, 0.23, 0.02, 0.36);
   shape.bezierCurveTo(-0.12, 0.24, -0.1, 0.08, 0, 0);
   const geom = new THREE.ShapeGeometry(shape, 12);
   const pos = geom.attributes.position;
@@ -354,11 +467,11 @@ function createWebGLLeafGeometry(THREE: typeof ThreeNS): ThreeNS.BufferGeometry 
 
 function createWebGLStemGeometry(THREE: typeof ThreeNS): ThreeNS.BufferGeometry {
   const curve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0, 0.39, 0),
-    new THREE.Vector3(0.02, 0.54, 0.01),
-    new THREE.Vector3(0.07, 0.65, 0.03),
+    new THREE.Vector3(0, 0.37, 0),
+    new THREE.Vector3(0.02, 0.51, 0.01),
+    new THREE.Vector3(0.07, 0.62, 0.03),
   ]);
-  return new THREE.TubeGeometry(curve, 10, 0.024, 8, false);
+  return new THREE.TubeGeometry(curve, 10, 0.023, 8, false);
 }
 
 function createWebGLCrate(THREE: typeof ThreeNS): ThreeNS.Group {
@@ -371,8 +484,8 @@ function createWebGLCrate(THREE: typeof ThreeNS): ThreeNS.Group {
     roughness: 0.82,
   });
 
-  const W = 2.9;
-  const H = 1.48;
+  const W = 2.94;
+  const H = 1.44;
   const D = 2.16;
   const thick = 0.08;
 
@@ -396,7 +509,7 @@ function createWebGLCrate(THREE: typeof ThreeNS): ThreeNS.Group {
 
   const frontGeom = new THREE.BoxGeometry(W, 0.34, thick);
   const sideGeom = new THREE.BoxGeometry(thick, 0.34, D - 0.06);
-  for (const y of [-0.44, 0.02, 0.48]) {
+  for (const y of [-0.44, 0.01, 0.46]) {
     const f = new THREE.Mesh(frontGeom, plankMat);
     f.position.set(0, y, D / 2 - thick / 2);
     crate.add(f);
@@ -415,7 +528,6 @@ function createWebGLCrate(THREE: typeof ThreeNS): ThreeNS.Group {
 
 /* ==========================================================================
    Режим 2: Высококачественный 3D-проекционный Canvas 2D fallback
-   (работает на 100% устройств даже без WebGL — та же физика и 3D-проекция!)
    ========================================================================== */
 function mountCanvas2DFallback(anchor: HTMLElement, prefersReducedMotion: boolean): void {
   const canvas = document.createElement('canvas');
@@ -439,20 +551,18 @@ function mountCanvas2DFallback(anchor: HTMLElement, prefersReducedMotion: boolea
 
   let targetScroll = 0;
   let currentScroll = 0;
-  let clickImpulse = 0;
-  const hintEl = anchor.querySelector<HTMLElement>('.hb-crate-hint');
+  let clickTimer = 0;
 
   const updateScroll = () => {
     const maxScroll = Math.max(460, Math.min(760, window.innerHeight * 0.85));
     targetScroll = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-    if (hintEl) hintEl.style.opacity = targetScroll > 0.08 ? '0' : '1';
   };
   window.addEventListener('scroll', updateScroll, { passive: true });
   updateScroll();
   currentScroll = targetScroll;
 
   anchor.addEventListener('click', () => {
-    clickImpulse = 1;
+    clickTimer = 1;
   });
 
   type Vec3 = [number, number, number];
@@ -481,7 +591,6 @@ function mountCanvas2DFallback(anchor: HTMLElement, prefersReducedMotion: boolea
     ctx.translate(sx, sy);
     ctx.rotate(tilt);
 
-    // Мягкая тень под сливой (через масштабированный arc для 100% совместимости)
     ctx.save();
     ctx.translate(radius * 0.08, radius * 0.16);
     ctx.scale(0.92, 1.06);
@@ -491,7 +600,6 @@ function mountCanvas2DFallback(anchor: HTMLElement, prefersReducedMotion: boolea
     ctx.fill();
     ctx.restore();
 
-    // Объёмное тело сливы — плавный 36-точечный контур с характерной формой сливы
     const bodyGrad = ctx.createRadialGradient(
       -radius * 0.34,
       -radius * 0.36,
@@ -506,15 +614,20 @@ function mountCanvas2DFallback(anchor: HTMLElement, prefersReducedMotion: boolea
       bodyGrad.addColorStop(0.72, '#581c87');
       bodyGrad.addColorStop(1, '#260a47');
     } else if (shadeVariant === 1) {
-      bodyGrad.addColorStop(0, '#e9d5ff');
+      bodyGrad.addColorStop(0, '#f0abfc');
       bodyGrad.addColorStop(0.28, '#a21caf');
       bodyGrad.addColorStop(0.72, '#6b21a8');
       bodyGrad.addColorStop(1, '#2e1065');
-    } else {
-      bodyGrad.addColorStop(0, '#c084fc');
-      bodyGrad.addColorStop(0.32, '#7e22ce');
-      bodyGrad.addColorStop(0.75, '#4c1d95');
+    } else if (shadeVariant === 2) {
+      bodyGrad.addColorStop(0, '#c4b5fd');
+      bodyGrad.addColorStop(0.32, '#6d28d9');
+      bodyGrad.addColorStop(0.75, '#43147a');
       bodyGrad.addColorStop(1, '#1e0536');
+    } else {
+      bodyGrad.addColorStop(0, '#f5d0fe');
+      bodyGrad.addColorStop(0.3, '#be185d');
+      bodyGrad.addColorStop(0.74, '#701a75');
+      bodyGrad.addColorStop(1, '#2e0836');
     }
 
     ctx.beginPath();
@@ -523,9 +636,8 @@ function mountCanvas2DFallback(anchor: HTMLElement, prefersReducedMotion: boolea
       const a = (i / steps) * Math.PI * 2;
       const cosA = Math.cos(a);
       const sinA = Math.sin(a);
-      // Сужение книзу и лёгкая верхняя ямка
       const taper = sinA > 0 ? 1 - 0.1 * sinA * sinA : 1 + 0.04 * sinA * sinA;
-      const topIndent = sinA < -0.7 ? (1 - (-sinA - 0.7) * 0.25) : 1;
+      const topIndent = sinA < -0.7 ? 1 - (-sinA - 0.7) * 0.25 : 1;
       const px = cosA * radius * 0.94 * taper;
       const py = sinA * radius * 1.12 * topIndent;
       if (i === 0) ctx.moveTo(px, py);
@@ -538,7 +650,6 @@ function mountCanvas2DFallback(anchor: HTMLElement, prefersReducedMotion: boolea
     ctx.lineWidth = 1;
     ctx.stroke();
 
-    // Продольная сливовая бороздка
     ctx.beginPath();
     for (let k = 0; k <= 12; k += 1) {
       const t = k / 12;
@@ -552,7 +663,6 @@ function mountCanvas2DFallback(anchor: HTMLElement, prefersReducedMotion: boolea
     ctx.lineCap = 'round';
     ctx.stroke();
 
-    // Глянцевый блик спелой кожуры
     ctx.save();
     ctx.translate(-radius * 0.34, -radius * 0.34);
     ctx.rotate(-0.35);
@@ -563,7 +673,6 @@ function mountCanvas2DFallback(anchor: HTMLElement, prefersReducedMotion: boolea
     ctx.fill();
     ctx.restore();
 
-    // Черенок
     ctx.beginPath();
     ctx.moveTo(0, -radius * 0.92);
     ctx.lineTo(radius * 0.06, -radius * 1.2);
@@ -573,7 +682,6 @@ function mountCanvas2DFallback(anchor: HTMLElement, prefersReducedMotion: boolea
     ctx.lineCap = 'round';
     ctx.stroke();
 
-    // Зелёный листик (гладкий полигон)
     if (withLeaf) {
       const leafGrad = ctx.createLinearGradient(0, -radius * 1.2, radius * 0.9, -radius * 1.5);
       leafGrad.addColorStop(0, '#4ade80');
@@ -612,8 +720,8 @@ function mountCanvas2DFallback(anchor: HTMLElement, prefersReducedMotion: boolea
     const dt = Math.min((now - lastTime) / 1000, 0.05);
     lastTime = now;
 
-    currentScroll += (targetScroll - currentScroll) * Math.min(1, dt * 8.5);
-    clickImpulse = Math.max(0, clickImpulse - dt * 2.8);
+    currentScroll += (targetScroll - currentScroll) * Math.min(1, dt * 8.0);
+    clickTimer = Math.max(0, clickTimer - dt * 2.2);
 
     const rect = anchor.getBoundingClientRect();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -627,10 +735,10 @@ function mountCanvas2DFallback(anchor: HTMLElement, prefersReducedMotion: boolea
     const scrollP = prefersReducedMotion ? 0 : currentScroll;
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
-    const unit = Math.min(rect.width / 4.25, rect.height / 3.7);
+    const unit = Math.min(rect.width / 4.85, rect.height / 3.85);
 
-    const rx = 0.22;
-    const ry = -0.32;
+    const rx = 0.2;
+    const ry = -0.3;
     const camZ = 10.5;
 
     const project = (pt: Vec3) => {
@@ -657,13 +765,13 @@ function mountCanvas2DFallback(anchor: HTMLElement, prefersReducedMotion: boolea
       ctx.stroke();
     };
 
-    // Контактная тень под ящиком (масштабированный arc)
-    const shadowCenter = project([0, -0.82, 0]);
+    // Контактная тень под ящиком и боковыми сливами
+    const shadowCenter = project([0, -0.78, 0.05]);
     ctx.save();
     ctx.translate(shadowCenter.x, shadowCenter.y);
-    ctx.scale(1.75, 0.55);
-    const shGrad = ctx.createRadialGradient(0, 0, unit * 0.1, 0, 0, unit);
-    shGrad.addColorStop(0, 'rgba(30, 16, 52, 0.28)');
+    ctx.scale(2.15, 0.58);
+    const shGrad = ctx.createRadialGradient(0, 0, unit * 0.15, 0, 0, unit);
+    shGrad.addColorStop(0, 'rgba(30, 16, 52, 0.3)');
     shGrad.addColorStop(1, 'rgba(30, 16, 52, 0)');
     ctx.fillStyle = shGrad;
     ctx.beginPath();
@@ -671,15 +779,14 @@ function mountCanvas2DFallback(anchor: HTMLElement, prefersReducedMotion: boolea
     ctx.fill();
     ctx.restore();
 
-    const W = 1.45;
+    const W = 1.47;
     const D = 1.08;
     const slatsY: Array<[number, number]> = [
       [-0.61, -0.27],
-      [-0.15, 0.19],
-      [0.31, 0.65],
+      [-0.16, 0.18],
+      [0.29, 0.63],
     ];
 
-    // Задняя стенка и дно ящика (рисуем до слив)
     drawQuad(
       [[-W, -0.68, -D], [W, -0.68, -D], [W, -0.68, D], [-W, -0.68, D]],
       '#a66c36',
@@ -691,7 +798,6 @@ function mountCanvas2DFallback(anchor: HTMLElement, prefersReducedMotion: boolea
         '#b87c42',
         'rgba(78,44,15,0.32)',
       );
-      // Левая внутренняя стенка
       drawQuad(
         [[-W, y0, -D], [-W, y0, D], [-W, y1, D], [-W, y1, -D]],
         '#c28549',
@@ -699,23 +805,31 @@ function mountCanvas2DFallback(anchor: HTMLElement, prefersReducedMotion: boolea
       );
     }
 
-    // Вычисляем 3D-позиции слив и разделяем: внутри ящика vs выше верхнего борта
     const items = PLUM_SPECS.map((s, idx) => {
-      const rawT = (scrollP - s.delay) / 0.72;
+      const rawT = (scrollP - s.delay) / 0.66;
       const t = Math.min(1, Math.max(0, rawT));
       const easeT = t * (2 - t);
-      const spreadT = smoothstep(0.22, 1.0, t);
-      const popY = Math.sin(clickImpulse * Math.PI) * 0.45 * (0.7 + (idx % 5) * 0.18);
+      const spreadT = smoothstep(s.spreadStart, 0.94, t);
+      const popDelay = (idx % 6) * 0.045;
+      const localClick = Math.min(1, Math.max(0, (clickTimer - popDelay) / (1 - popDelay)));
+      const popY = Math.sin(localClick * Math.PI) * 0.52 * (0.65 + (idx % 5) * 0.2);
 
       const wx = s.pos[0] + s.vx * spreadT;
       const wy = s.pos[1] + s.vy * easeT - 0.5 * s.gravity * easeT * easeT + popY;
       const wz = s.pos[2] + s.vz * spreadT;
       const proj = project([wx, wy, wz]);
-      const endShrink = t > 0.82 ? 1 - ((t - 0.82) / 0.18) * 0.45 : 1;
-      const radius = 0.4 * s.scale * unit * proj.persp * (1 + spreadT * 0.12) * endShrink;
-      const tilt = s.rot[2] + (idx % 2 === 0 ? 1 : -1) * spreadT * 2.2;
+      const endShrink = t > 0.84 ? 1 - ((t - 0.84) / 0.16) * 0.42 : 1;
+      const radius = 0.38 * s.scale * unit * proj.persp * (1 + spreadT * 0.1) * endShrink;
+      const tilt = s.rot[2] + (idx % 2 === 0 ? 1 : -1) * spreadT * 2.4;
 
-      return { proj, radius, tilt, leaf: s.leaf, variant: idx % 3, inFront: wy > 1.08 };
+      return {
+        proj,
+        radius,
+        tilt,
+        leaf: s.leaf,
+        variant: s.shade,
+        inFront: Boolean(s.outside) || wy > 1.04,
+      };
     });
 
     const insidePlums = items.filter((it) => !it.inFront).sort((a, b) => a.proj.z - b.proj.z);
@@ -725,7 +839,6 @@ function mountCanvas2DFallback(anchor: HTMLElement, prefersReducedMotion: boolea
       drawPlum2D(it.proj.x, it.proj.y, it.radius, it.tilt, it.leaf, it.variant);
     }
 
-    // Передняя и правая стенка ящика (перекрывают нижний слой слив!)
     for (const [y0, y1] of slatsY) {
       drawQuad(
         [[W, y0, -D], [W, y0, D], [W, y1, D], [W, y1, -D]],
@@ -739,16 +852,14 @@ function mountCanvas2DFallback(anchor: HTMLElement, prefersReducedMotion: boolea
       );
     }
 
-    // Угловые передние стойки ящика
     for (const xPos of [-W, W - 0.16]) {
       drawQuad(
-        [[xPos, -0.7, D + 0.02], [xPos + 0.16, -0.7, D + 0.02], [xPos + 0.16, 0.68, D + 0.02], [xPos, 0.68, D + 0.02]],
+        [[xPos, -0.7, D + 0.02], [xPos + 0.16, -0.7, D + 0.02], [xPos + 0.16, 0.66, D + 0.02], [xPos, 0.66, D + 0.02]],
         '#c4864b',
         'rgba(82,46,16,0.42)',
       );
     }
 
-    // Вылетевшие и верхние сливы — рисуем поверх передней стенки ящика!
     for (const it of flyingPlums) {
       drawPlum2D(it.proj.x, it.proj.y, it.radius, it.tilt, it.leaf, it.variant);
     }

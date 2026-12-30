@@ -912,29 +912,6 @@ starlight-toc a[aria-current='true'] {
   color: #ffffff;
 }
 
-.hb-meta-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.1rem;
-  margin-top: 0.35rem;
-  font-size: 0.85rem;
-  color: var(--sl-color-gray-3);
-}
-
-.hb-meta-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-.hb-meta-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--sl-color-accent);
-  flex-shrink: 0;
-}
-
 /* Якорь для 3D-ящика со сливами в правой части Hero */
 .hb-crate-stage {
   position: relative;
@@ -1139,44 +1116,6 @@ starlight-toc a[aria-current='true'] {
 }
 
 .hb-link-desc {
-  margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.55;
-  color: var(--sl-color-gray-2);
-}
-
-/* Блок преимуществ (3 карточки в ряд как в Яндекс Хэндбуках) */
-.hb-features-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 1.1rem;
-}
-
-.hb-feature-card {
-  padding: 1.35rem 1.45rem;
-  border-radius: 18px;
-  border: 1px solid var(--sl-color-hairline);
-  background: var(--wiki-surface-subtle);
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.hb-feature-num {
-  font-family: var(--sl-font-mono);
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--sl-color-accent-high);
-}
-
-.hb-feature-title {
-  margin: 0;
-  font-size: 1.06rem;
-  font-weight: 700;
-  color: var(--sl-color-white);
-}
-
-.hb-feature-desc {
   margin: 0;
   font-size: 0.9rem;
   line-height: 1.55;
