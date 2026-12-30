@@ -247,9 +247,15 @@ site-search button[data-open-modal]:hover {
   color: var(--sl-color-white);
 }
 
-/* Вложенные подгруппы (Лекции, Практики) — спокойный компактный заголовок */
+/* Вложенные подгруппы (предметы внутри курса и разделы Лекции/Практики) */
 .sidebar-content ul ul summary .large {
-  font-size: 0.76rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--sl-color-gray-1);
+}
+
+.sidebar-content ul ul ul summary .large {
+  font-size: 0.74rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -985,6 +991,55 @@ starlight-toc a[aria-current='true'] {
 .hb-section-sub {
   margin: 0;
   font-size: 0.94rem;
+  color: var(--sl-color-gray-3);
+}
+
+.hb-course-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.hb-course-tab {
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 999px;
+  background: var(--wiki-surface-subtle);
+  color: var(--sl-color-gray-2);
+  padding: 0.3rem 0.8rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.hb-course-tab:hover {
+  border-color: color-mix(in srgb, var(--sl-color-accent) 45%, var(--sl-color-hairline));
+  color: var(--sl-color-white);
+}
+
+.hb-course-tab[aria-pressed='true'] {
+  background: var(--sl-color-accent-low);
+  border-color: color-mix(in srgb, var(--sl-color-accent) 45%, transparent);
+  color: var(--sl-color-accent-high);
+}
+
+.hb-course-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.hb-course-bucket[hidden] {
+  display: none;
+}
+
+.hb-course-bucket-title {
+  margin: 0 0 0.85rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
   color: var(--sl-color-gray-3);
 }
 

@@ -154,6 +154,7 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
   const propsSummaryEl = $<HTMLSpanElement>('props-summary');
 
   const titleEl = $<HTMLInputElement>('fm-title');
+  const courseEl = $<HTMLSelectElement>('fm-course');
   const descEl = $<HTMLInputElement>('fm-description');
   const statusEl = $<HTMLSelectElement>('fm-status');
   const sourceEl = $<HTMLInputElement>('fm-source');
@@ -258,6 +259,7 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
 
   const updatePropsSummary = () => {
     const parts: string[] = [];
+    if (courseEl.value) parts.push(`${courseEl.value} курс`);
     if (statusEl.value) parts.push(statusEl.value);
     if (orderEl.value.trim()) parts.push(`#${orderEl.value.trim()}`);
     if (sourceEl.value.trim()) parts.push('источник указан');
@@ -304,6 +306,7 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
       {
         title: titleEl.value.trim(),
         description: descEl.value.trim(),
+        course: courseEl.value.trim(),
         status: statusVal,
         source: sourceEl.value.trim(),
         sidebarOrder: orderEl.value.trim(),
@@ -323,12 +326,14 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
     if (mode === 'create' && !bodyEl.value.trim()) {
       const isIndex = kindSelectEl.value === 'index';
       titleEl.value = isIndex ? 'Новый предмет' : 'Лекция 1. Название темы';
+      courseEl.value = '';
       descEl.value = '';
       statusEl.value = 'AI-draft';
       sourceEl.value = '';
       orderEl.value = '1';
       extraFrontmatterLines = [];
       bodyEl.value = isIndex ? DEFAULT_COURSE_BODY : DEFAULT_LECTURE_BODY;
+      syncCustomSelect(courseEl);
       syncCustomSelect(statusEl);
       schedulePreview();
     }
@@ -390,12 +395,14 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
       const rawContent = await fetchFileAtRef(filePath, ref);
       const parsed = parseMarkdownFile(rawContent);
       titleEl.value = parsed.fm.title;
+      courseEl.value = parsed.fm.course;
       descEl.value = parsed.fm.description;
       statusEl.value = parsed.fm.status;
       sourceEl.value = parsed.fm.source;
       orderEl.value = parsed.fm.sidebarOrder;
       extraFrontmatterLines = parsed.fm.extraLines;
       bodyEl.value = parsed.body;
+      syncCustomSelect(courseEl);
       syncCustomSelect(statusEl);
       updatePropsSummary();
       schedulePreview();
@@ -578,6 +585,7 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
     propsPanelEl.hidden = expanded;
   });
 
+  courseEl.addEventListener('change', updatePropsSummary);
   statusEl.addEventListener('change', updatePropsSummary);
   sourceEl.addEventListener('input', updatePropsSummary);
   orderEl.addEventListener('input', updatePropsSummary);

@@ -28,10 +28,15 @@ function renameSubgroups(entries: SidebarEntry[]): SidebarEntry[] {
   });
 }
 
+function hasCurrentEntry(entry: SidebarEntry): boolean {
+  if (entry.type === 'link') return entry.isCurrent;
+  return entry.entries.some(hasCurrentEntry);
+}
+
 export const onRequest = defineRouteMiddleware(async (context) => {
   const { starlightRoute } = context.locals;
   const groups = await getSubjectGroups();
-  const titleBySlug = new Map(groups.map((g) => [g.slug, g.title]));
+  const metaBySlug = new Map(groups.map((g) => [g.slug, g]));
 
   // Разворачиваем лишнюю обёртку «Предметы», чтобы курсы шли сразу на верхнем уровне
   const rootEntries: SidebarEntry[] =
@@ -39,39 +44,100 @@ export const onRequest = defineRouteMiddleware(async (context) => {
       ? starlightRoute.sidebar[0].entries
       : starlightRoute.sidebar;
 
-  starlightRoute.sidebar = rootEntries.map((entry): SidebarEntry => {
-    if (entry.type !== 'group') return entry;
+  const subjectItems: Array<{ course: number | null; title: string; entry: SidebarEntry }> =
+    rootEntries.map((entry) => {
+      if (entry.type !== 'group') {
+        return { course: null, title: entry.label, entry };
+      }
 
-    const slug = entry.label;
-    const humanTitle = titleBySlug.get(slug) ?? entry.label;
-    const children = renameSubgroups(entry.entries);
+      const slug = entry.label;
+      const meta = metaBySlug.get(slug);
+      const humanTitle = meta?.title ?? entry.label;
+      const course = meta?.course ?? null;
+      const children = renameSubgroups(entry.entries);
 
-    // Если в предмете пока только главная страница (index.md) — показываем её прямой ссылкой без лишней вложенности
-    if (children.length === 1 && children[0]?.type === 'link') {
-      return {
-        ...children[0],
-        label: humanTitle,
-      };
-    }
-
-    // Внутри группы переименовываем ссылку на index.md в «Обзор курса», чтобы не дублировать заголовок группы
-    const normalizedChildren = children.map((child): SidebarEntry => {
-      if (
-        child.type === 'link' &&
-        (child.href.endsWith(`/subjects/${slug}/`) || child.href.endsWith(`/subjects/${slug}`))
-      ) {
+      // Если в предмете пока только главная страница (index.md) — показываем её прямой ссылкой без лишней вложенности
+      if (children.length === 1 && children[0]?.type === 'link') {
         return {
-          ...child,
-          label: 'Обзор курса',
+          course,
+          title: humanTitle,
+          entry: {
+            ...children[0],
+            label: humanTitle,
+          },
         };
       }
-      return child;
+
+      // Внутри группы переименовываем ссылку на index.md в «Обзор курса», чтобы не дублировать заголовок группы
+      const normalizedChildren = children.map((child): SidebarEntry => {
+        if (
+          child.type === 'link' &&
+          (child.href.endsWith(`/subjects/${slug}/`) || child.href.endsWith(`/subjects/${slug}`))
+        ) {
+          return {
+            ...child,
+            label: 'Обзор курса',
+          };
+        }
+        return child;
+      });
+
+      return {
+        course,
+        title: humanTitle,
+        entry: {
+          ...entry,
+          label: humanTitle,
+          entries: normalizedChildren,
+        },
+      };
     });
 
+  const hasAnyCourse = subjectItems.some((item) => item.course !== null);
+  if (!hasAnyCourse) {
+    starlightRoute.sidebar = subjectItems.map((item) => item.entry);
+    return;
+  }
+
+  // Группируем предметы по курсам (1 курс .. 5 курс, затем Прочее)
+  const buckets = new Map<number | null, typeof subjectItems>();
+  for (const item of subjectItems) {
+    const list = buckets.get(item.course) ?? [];
+    list.push(item);
+    buckets.set(item.course, list);
+  }
+
+  const sortedCourseKeys = Array.from(buckets.keys()).sort((a, b) => {
+    if (a === null) return 1;
+    if (b === null) return -1;
+    return a - b;
+  });
+
+  const multipleBuckets = sortedCourseKeys.length > 1;
+
+  starlightRoute.sidebar = sortedCourseKeys.map((courseKey): SidebarEntry => {
+    const items = (buckets.get(courseKey) ?? []).sort((a, b) =>
+      a.title.localeCompare(b.title, 'ru'),
+    );
+    const collapseInnerSubjects = items.length > 3;
+    const entries = items.map((item): SidebarEntry => {
+      if (item.entry.type === 'group' && collapseInnerSubjects) {
+        return {
+          ...item.entry,
+          collapsed: !hasCurrentEntry(item.entry),
+        };
+      }
+      return item.entry;
+    });
+
+    const isActiveBucket = entries.some(hasCurrentEntry);
+
     return {
-      ...entry,
-      label: humanTitle,
-      entries: normalizedChildren,
+      type: 'group',
+      label: courseKey === null ? 'Прочее' : `${courseKey} курс`,
+      entries,
+      collapsed: multipleBuckets ? !isActiveBucket : false,
+      badge: undefined,
     };
   });
 });

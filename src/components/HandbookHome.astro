@@ -1,7 +1,10 @@
 ---
-import { getSubjectGroups } from '../lib/kb';
+import { getSubjectGroups, groupSubjectsByCourse } from '../lib/kb';
 
 const groups = await getSubjectGroups();
+const courseBuckets = groupSubjectsByCourse(groups);
+const hasCourses = groups.some((g) => g.course !== undefined);
+const showCourseTabs = hasCourses && courseBuckets.length > 1;
 const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
 const firstCourseHref = groups[0]
   ? `${base}/subjects/${groups[0].slug}/`
@@ -44,28 +47,80 @@ function pluralMaterials(n: number): string {
     ></div>
   </section>
 
-  <section class="hb-section">
+  <section class="hb-section" id="hb-subjects-section">
     <div class="hb-section-head">
       <h2 class="hb-section-title">Предметы и курсы</h2>
+      {showCourseTabs && (
+        <div class="hb-course-tabs" role="tablist" aria-label="Фильтр по курсу">
+          <button
+            type="button"
+            class="hb-course-tab"
+            data-course-filter="all"
+            aria-pressed="true"
+          >
+            Все
+          </button>
+          {courseBuckets.map((bucket) => (
+            <button
+              type="button"
+              class="hb-course-tab"
+              data-course-filter={bucket.course === null ? 'other' : String(bucket.course)}
+              aria-pressed="false"
+            >
+              {bucket.label}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
 
-    <div class="hb-course-grid">
-      {groups.map((group) => (
-        <a class="hb-course-card" href={`${base}/subjects/${group.slug}/`}>
-          <div class="hb-course-head">
-            <h3 class="hb-course-title">{group.title}</h3>
-            <span class="hb-course-badge">{pluralMaterials(group.docs.length)}</span>
+    {hasCourses ? (
+      <div class="hb-course-groups">
+        {courseBuckets.map((bucket) => (
+          <div
+            class="hb-course-bucket"
+            data-course-bucket={bucket.course === null ? 'other' : String(bucket.course)}
+          >
+            <h3 class="hb-course-bucket-title">{bucket.label}</h3>
+            <div class="hb-course-grid">
+              {bucket.groups.map((group) => (
+                <a class="hb-course-card" href={`${base}/subjects/${group.slug}/`}>
+                  <div class="hb-course-head">
+                    <h4 class="hb-course-title">{group.title}</h4>
+                    <span class="hb-course-badge">{pluralMaterials(group.docs.length)}</span>
+                  </div>
+                  <p class="hb-course-desc">
+                    {group.description ?? 'Конспекты лекций, ответники, гайды и разборы задач.'}
+                  </p>
+                  <div class="hb-course-foot">
+                    <span>Перейти к материалам</span>
+                    <span class="hb-course-arrow" aria-hidden="true">→</span>
+                  </div>
+                </a>
+              ))}
+            </div>
           </div>
-          <p class="hb-course-desc">
-            {group.description ?? 'Конспекты лекций, ответники, гайды и разборы задач.'}
-          </p>
-          <div class="hb-course-foot">
-            <span>Перейти к материалам</span>
-            <span class="hb-course-arrow" aria-hidden="true">→</span>
-          </div>
-        </a>
-      ))}
-    </div>
+        ))}
+      </div>
+    ) : (
+      <div class="hb-course-grid">
+        {groups.map((group) => (
+          <a class="hb-course-card" href={`${base}/subjects/${group.slug}/`}>
+            <div class="hb-course-head">
+              <h3 class="hb-course-title">{group.title}</h3>
+              <span class="hb-course-badge">{pluralMaterials(group.docs.length)}</span>
+            </div>
+            <p class="hb-course-desc">
+              {group.description ?? 'Конспекты лекций, ответники, гайды и разборы задач.'}
+            </p>
+            <div class="hb-course-foot">
+              <span>Перейти к материалам</span>
+              <span class="hb-course-arrow" aria-hidden="true">→</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    )}
   </section>
 
   <section class="hb-section">
@@ -109,4 +164,17 @@ function pluralMaterials(n: number): string {
 
 <script>
   import '../scripts/plum-crate';
+
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-course-filter]'));
+  const buckets = Array.from(document.querySelectorAll<HTMLElement>('[data-course-bucket]'));
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.courseFilter ?? 'all';
+      tabs.forEach((t) => t.setAttribute('aria-pressed', String(t === tab)));
+      buckets.forEach((bucket) => {
+        bucket.hidden = target !== 'all' && bucket.dataset.courseBucket !== target;
+      });
+    });
+  });
 </script>

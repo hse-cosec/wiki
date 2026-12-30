@@ -12,7 +12,7 @@ description: Превращает исходные учебные материа
 1. Проверь существующие предметы в `src/content/docs/subjects/`.
 2. Если предмета ещё нет:
    - выбери короткий `kebab-case` slug латиницей (например, `linear-algebra`, `os`, `cryptography`);
-   - создай `src/content/docs/subjects/<slug>/index.md` по шаблону `templates/subject-index.md`.
+   - создай `src/content/docs/subjects/<slug>/index.md` по шаблону `templates/subject-index.md` и укажи номер курса `course: 1..5` во frontmatter (он автоматически группирует предмет в сайдбаре и на главной).
 3. Определи тип материала (`lectures/` или `practices/`) и следующий порядковый номер (`01-`, `02-`, ...) на основе уже существующих файлов в папке.
 4. Всегда используй расширение **`.md`** (никогда `.mdx`).
 

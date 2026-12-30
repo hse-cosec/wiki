@@ -5,9 +5,16 @@ export type DocEntry = CollectionEntry<'docs'>;
 export interface SubjectGroup {
   slug: string;
   title: string;
+  course?: number;
   description?: string;
   indexDoc?: DocEntry;
   docs: DocEntry[];
+}
+
+export interface CourseBucket {
+  course: number | null;
+  label: string;
+  groups: SubjectGroup[];
 }
 
 export function getSiteBase(site?: URL): string {
@@ -66,6 +73,7 @@ export async function getSubjectGroups(): Promise<SubjectGroup[]> {
     groups.push({
       slug,
       title: indexDoc?.data.title ?? slug,
+      course: indexDoc?.data.course,
       description: indexDoc?.data.description,
       indexDoc,
       docs: groupDocs,
@@ -73,6 +81,29 @@ export async function getSubjectGroups(): Promise<SubjectGroup[]> {
   }
 
   return groups;
+}
+
+export function groupSubjectsByCourse(groups: SubjectGroup[]): CourseBucket[] {
+  const byCourse = new Map<number | null, SubjectGroup[]>();
+
+  for (const group of groups) {
+    const key = group.course ?? null;
+    const list = byCourse.get(key) ?? [];
+    list.push(group);
+    byCourse.set(key, list);
+  }
+
+  const keys = Array.from(byCourse.keys()).sort((a, b) => {
+    if (a === null) return 1;
+    if (b === null) return -1;
+    return a - b;
+  });
+
+  return keys.map((key) => ({
+    course: key,
+    label: key === null ? 'Прочее' : `${key} курс`,
+    groups: (byCourse.get(key) ?? []).sort((a, b) => a.title.localeCompare(b.title, 'ru')),
+  }));
 }
 
 export function renderDocMarkdown(doc: DocEntry, site?: URL): string {

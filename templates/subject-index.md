@@ -1,6 +1,7 @@
 ---
 title: Название предмета
 description: Краткое описание курса, темы и цели изучения.
+course: 1
 status: AI-draft
 source: Программа курса
 sidebar:

@@ -12,6 +12,7 @@ export const GET: APIRoute = async ({ site }) => {
     subjects: groups.map((group) => ({
       slug: group.slug,
       title: group.title,
+      course: group.course ?? null,
       description: group.description ?? null,
       url: absUrl(site, `subjects/${group.slug}/`),
       llmsFullUrl: absUrl(site, `subjects/${group.slug}/llms-full.txt`),

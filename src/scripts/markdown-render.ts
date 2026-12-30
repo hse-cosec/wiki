@@ -4,6 +4,7 @@ import { marked } from 'marked';
 export interface FrontmatterData {
   title: string;
   description: string;
+  course: string;
   status: 'AI-draft' | 'Verified' | '';
   source: string;
   sidebarOrder: string;
@@ -40,6 +41,7 @@ export function parseMarkdownFile(raw: string): { fm: FrontmatterData; body: str
   const fm: FrontmatterData = {
     title: '',
     description: '',
+    course: '',
     status: 'AI-draft',
     source: '',
     sidebarOrder: '',
@@ -85,6 +87,7 @@ export function parseMarkdownFile(raw: string): { fm: FrontmatterData; body: str
     const value = unquoteYaml(rawValue);
     if (key === 'title') fm.title = value;
     else if (key === 'description') fm.description = value;
+    else if (key === 'course' && /^[1-5]$/.test(value)) fm.course = value;
     else if (key === 'status' && (value === 'AI-draft' || value === 'Verified')) fm.status = value;
     else if (key === 'source') fm.source = value;
     else fm.extraLines.push(line);
@@ -98,6 +101,9 @@ export function serializeMarkdownFile(fm: FrontmatterData, body: string): string
   lines.push(`title: ${formatYamlValue(fm.title)}`);
   if (fm.description.trim()) {
     lines.push(`description: ${formatYamlValue(fm.description)}`);
+  }
+  if (fm.course.trim() && /^[1-5]$/.test(fm.course.trim())) {
+    lines.push(`course: ${fm.course.trim()}`);
   }
   if (fm.status) {
     lines.push(`status: ${fm.status}`);
