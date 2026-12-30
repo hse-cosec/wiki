@@ -1,4 +1,9 @@
 ---
-// Верхняя панель без логотипа и названия (минималистичный стиль)
+const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
+const homeHref = `${base}/`;
 ---
-<span class="sr-only">{Astro.locals.starlightRoute.siteTitle}</span>
+
+<a href={homeHref} class="site-title sl-flex">
+  <span class="site-title-main">КБ</span>
+  <span class="site-title-tag">[Новая игра+]</span>
+</a>
