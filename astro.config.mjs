@@ -25,7 +25,7 @@ export default defineConfig({
 
   integrations: [
     starlight({
-      title: 'HSE CoSec Wiki',
+      title: 'КБ [Новая игра+]',
       description: 'Публичная база конспектов, лекций и практик по учебным предметам.',
       favicon: '/favicon.svg',
       defaultLocale: 'root',
