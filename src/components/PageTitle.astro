@@ -4,8 +4,7 @@ import Default from '@astrojs/starlight/components/PageTitle.astro';
 const entry = Astro.locals.starlightRoute.entry;
 const isCustomLanding =
   entry.data.template === 'splash' && (entry.id === '' || entry.id === 'index');
-const { status, source } = entry.data;
-const isSourceUrl = typeof source === 'string' && /^https?:\/\//i.test(source);
+const { status } = entry.data;
 
 const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
 const apiUrl = (import.meta.env.PUBLIC_WIKI_API_URL ?? '').trim().replace(/\/+$/, '');
@@ -22,23 +21,13 @@ const editorHref = isSubjectDoc
 ---
 
 {!isCustomLanding && <Default />}
-{(status || source || isSubjectDoc) && (
+{(status || isSubjectDoc) && (
   <div class="doc-meta">
     {status === 'Verified' && (
       <span class="doc-status-badge doc-status-badge--verified">Verified</span>
     )}
     {status === 'AI-draft' && (
       <span class="doc-status-badge doc-status-badge--draft">AI-draft</span>
-    )}
-    {source && (
-      <span class="doc-meta-source">
-        Источник:{' '}
-        {isSourceUrl ? (
-          <a href={source} target="_blank" rel="noopener noreferrer">{source}</a>
-        ) : (
-          source
-        )}
-      </span>
     )}
     {isSubjectDoc && (
       <div class="doc-meta-links">

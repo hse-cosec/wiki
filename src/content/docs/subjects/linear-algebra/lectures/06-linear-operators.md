@@ -1,89 +1,181 @@
 ---
-title: Лекция 6. Линейные операторы и их канонический вид
-description: Линейные отображения и операторы, матрица оператора, ядро и образ, собственные векторы и собственные значения, жорданова нормальная форма.
-status: AI-draft
-source: Лекции по линейной алгебре (Главное 6–7)
+title: "Лекция 6. Теория линейных операторов"
+description: "Линейные отображения и операторы, матрица линейного оператора, ядро и образ, формула размерностей, алгебра операторов, критерии обратимости и геометрические операторы в R^3 (поворот, проекция, отражение, векторное умножение)."
+status: "AI-draft"
+source: "Глава_6_-_Теория_линеи_ных_операторов_pdf.md"
 sidebar:
   order: 6
 ---
 
-Линейные операторы задают преобразования векторных пространств и позволяют исследовать инвариантные свойства матриц при замене базисов.
+В этой лекции вводятся линейные отображения и линейные операторы, их матричное представление в базисе, подпространства ядра и образа, алгебраические операции над операторами и подробный разбор геометрических операторов в $\mathbb{R}^3$.
 
-## 1. Линейные операторы и их матрицы
+---
 
-:::note[Определение: Линейный оператор]
-Отображение $\varphi: V \to V$ линейного пространства $V$ в себя называется **линейным оператором**, если для любых векторов $\bar{x}, \bar{y} \in V$ и любого скаляра $\alpha$ выполняются свойства:
-1. $\varphi(\bar{x} + \bar{y}) = \varphi(\bar{x}) + \varphi(\bar{y})$
-2. $\varphi(\alpha \bar{x}) = \alpha \varphi(\bar{x})$
+## § 1. Определения и матрица линейного оператора
+
+:::note[Определение 1]
+Пусть $V_1$ и $V_2$ — линейные пространства над одним полем $P$ ($\mathbb{R}$ или $\mathbb{C}$). Отображение $\varphi: V_1 \to V_2$ называется **линейным**, если для любых $\mathbf{x}, \mathbf{y} \in V_1$ и $\lambda \in P$:
+
+1. $\varphi(\mathbf{x} + \mathbf{y}) = \varphi(\mathbf{x}) + \varphi(\mathbf{y})$ (аддитивность);
+2. $\varphi(\lambda \mathbf{x}) = \lambda \varphi(\mathbf{x})$ (однородность).
+
+Если $V_1 = V_2$, то линейное отображение называется **линейным оператором**.
 :::
 
-Если зафиксировать базис $\bar{e}_1, \dots, \bar{e}_n$ в пространстве $V$, то каждый линейный оператор $\varphi$ задается своей **матрицей $A_\varphi$**, в столбцах которой стоят координаты образов базисных векторов:
-$$
-A_\varphi = \left( [\varphi(\bar{e}_1)]_e \mid \dots \mid [\varphi(\bar{e}_n)]_e \right)
-$$
+Из определения следует: $\varphi(\alpha_1 \mathbf{x} + \alpha_2 \mathbf{y}) = \alpha_1 \varphi(\mathbf{x}) + \alpha_2 \varphi(\mathbf{y})$.
 
-При переходе к новому базису с матрицей перехода $P$ матрица оператора преобразуется по закону:
-$$
-A'_\varphi = P^{-1} A_\varphi P
-$$
-Матрицы, связанные таким соотношением, называются **подобными**.
-
----
-
-## 2. Ядро и образ оператора
-
-:::note[Определение: Ядро и образ]
-- **Ядром** оператора $\varphi$ ($Ker \varphi$) называется множество векторов, переходящих в нуль: $Ker \varphi = \{ \bar{x} \in V \mid \varphi(\bar{x}) = \bar{0} \}$.
-- **Образом** оператора $\varphi$ ($Im \varphi$) называется множество всех образов: $Im \varphi = \{ \varphi(\bar{x}) \mid \bar{x} \in V \}$.
+:::caution[Требует проверки]
+В исходном OCR-файле отсутствуют страницы 3–4 (общий вывод определения матрицы линейного оператора в базисе). Ниже приведено стандартное восстановление по контексту страниц 5–7.
 :::
 
-Размерности ядра и образа связаны фундаментальным соотношением:
+**Матрица линейного оператора** $A_\varphi$ в базисе $\mathbf{e}_1, \dots, \mathbf{e}_n$ — это квадратная матрица порядка $n$, в $j$-м столбце которой стоят координаты образа базисного вектора $\varphi(\mathbf{e}_j)$ в этом же базисе:
+
 $$
-\dim Ker \varphi + \dim Im \varphi = \dim V
+A_\varphi = \begin{pmatrix} \vdots & \vdots & & \vdots \\ \varphi(\mathbf{e}_1) & \varphi(\mathbf{e}_2) & \cdots & \varphi(\mathbf{e}_n) \\ \vdots & \vdots & & \vdots \end{pmatrix}
 $$
 
----
+:::note[Теорема 1]
+Каждый линейный оператор однозначно определяется своей матрицей в фиксированном базисе. Если $\mathbf{x} = \sum_{i=1}^n x_i \mathbf{e}_i$, то координаты образа $\mathbf{y} = \varphi(\mathbf{x})$ вычисляются умножением матрицы на столбец:
 
-## 3. Собственные векторы и собственные значения
+$$
+\begin{pmatrix} y_1 \\ \vdots \\ y_n \end{pmatrix} = A_\varphi \begin{pmatrix} x_1 \\ \vdots \\ x_n \end{pmatrix}
+$$
 
-:::note[Определение: Собственный вектор]
-Ненулевой вектор $\bar{x} \neq \bar{0}$ называется **собственным вектором** линейного оператора $\varphi$, если его образ коллинеарен ему самому:
-$$
-varphi(\bar{x}) = \lambda \bar{x}
-$$
-Число $\lambda$ называется **собственным значением** (или спектральным числом), соответствующим вектору $\bar{x}$.
 :::
 
-### Нахождение собственных векторов:
-В координатной форме уравнение $\varphi(\bar{x}) = \lambda \bar{x}$ записывается как матричное уравнение:
-$$
-(A_\varphi - \lambda E) X = 0
-$$
-Для существования ненулевых решений необходимо, чтобы детерминант матрицы системы был равен нулю:
-$$
-\det(A_\varphi - \lambda E) = 0
-$$
-Это уравнение называется **характеристическим уравнением** оператора.
+### Базовые примеры матриц операторов
+
+- **Поворот плоскости на угол $\alpha$ против часовой стрелки** (в стандартном базисе $\mathbb{R}^2$):
+  $$
+  A_{\varphi_\alpha} = \begin{pmatrix} \cos\alpha & -\sin\alpha \\ \sin\alpha & \cos\alpha \end{pmatrix}
+  $$
+- **Ортогональная проекция на плоскость $OXY$** (в стандартном базисе $\mathbb{R}^3$):
+  $$
+  A = \begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 0 \end{pmatrix}
+  $$
+- **Оператор дифференцирования $d$ в $P_3[x]$** (в базисе $1, x, x^2, x^3$):
+  $$
+  A_d = \begin{pmatrix} 0 & 1 & 0 & 0 \\ 0 & 0 & 2 & 0 \\ 0 & 0 & 0 & 3 \\ 0 & 0 & 0 & 0 \end{pmatrix}
+  $$
+- **Умножение на матрицу $A$ в $\mathbb{R}^n$:** в стандартном базисе его матрица совпадает с $A$.
 
 ---
 
-## 4. Жорданова нормальная форма
+## § 2. Ядро и образ линейного оператора
 
-Если характеристический многочлен оператора полностью распадается на линейные множители в поле $P$, то в подходящем базисе (жордановом базисе) матрица оператора принимает простейший блочно-диагональный вид — **жорданову нормальную форму**, состоящую из жордановых клеток:
+:::note[Определение 3–4]
+- **Ядром** оператора $\varphi$ называется множество $\operatorname{Ker} \varphi = \{\mathbf{x} \in V \mid \varphi(\mathbf{x}) = \mathbf{0}\}$.
+- **Образом** оператора $\varphi$ называется множество $\operatorname{Im} \varphi = \{\mathbf{y} \in V \mid \exists \mathbf{x} \in V: \mathbf{y} = \varphi(\mathbf{x})\}$.
+:::
+
+:::note[Теорема 2]
+Ядро $\operatorname{Ker} \varphi$ и образ $\operatorname{Im} \varphi$ являются линейными подпространствами пространства $V$.
+:::
+
+<details>
+<summary>Доказательство</summary>
+
+Поскольку $\varphi(\mathbf{0}) = \varphi(0 \cdot \mathbf{a}) = 0 \cdot \varphi(\mathbf{a}) = \mathbf{0}$, имеем $\mathbf{0} \in \operatorname{Ker}\varphi$ и $\mathbf{0} \in \operatorname{Im}\varphi$.
+
+- Если $\mathbf{x}, \mathbf{y} \in \operatorname{Ker}\varphi$, то $\varphi(\alpha\mathbf{x} + \beta\mathbf{y}) = \alpha\varphi(\mathbf{x}) + \beta\varphi(\mathbf{y}) = \mathbf{0}$, значит $\alpha\mathbf{x} + \beta\mathbf{y} \in \operatorname{Ker}\varphi$.
+- Если $\mathbf{x} = \varphi(\mathbf{a})$ и $\mathbf{y} = \varphi(\mathbf{b})$ из $\operatorname{Im}\varphi$, то $\alpha\mathbf{x} + \beta\mathbf{y} = \varphi(\alpha\mathbf{a} + \beta\mathbf{b}) \in \operatorname{Im}\varphi$.
+
+</details>
+
+Если оператор $\varphi$ имеет матрицу $A$ в базисе $\mathbf{e}_1, \dots, \mathbf{e}_n$ ($\dim V = n$):
+
+- $\operatorname{Ker}\varphi$ совпадает с пространством решений однородной системы $A\mathbf{x} = \mathbf{0}$;
+- $\operatorname{Im}\varphi = \langle \varphi(\mathbf{e}_1), \dots, \varphi(\mathbf{e}_n) \rangle$ совпадает с линейной оболочкой столбцов матрицы $A$.
+
+Отсюда следует **формула размерностей (теорема о ранге и дефекте):**
+
 $$
-J_k(\alpha) = \begin{pmatrix}
-\alpha & 1 & 0 & \dots & 0 \\
-0 & \alpha & 1 & \dots & 0 \\
-\vdots & \vdots & \vdots & \ddots & \vdots \\
-0 & 0 & 0 & \dots & \alpha
-\end{pmatrix}
+\dim \operatorname{Ker}\varphi = n - \operatorname{rk} A, \qquad \dim \operatorname{Im}\varphi = \operatorname{rk} A, \qquad \dim \operatorname{Ker}\varphi + \dim \operatorname{Im}\varphi = n
 $$
+
+- Оператор **инъективен** $\iff \operatorname{Ker}\varphi = \{\mathbf{0}\}$.
+- Оператор **сюръективен** $\iff \operatorname{Im}\varphi = V$.
+- Биективное линейное отображение $V_1 \to V_2$ называется **изоморфизмом** (при $V_1 = V_2$ — **автоморфизмом**).
+
+:::caution[Важно]
+Из равенства $\dim \operatorname{Ker}\varphi + \dim \operatorname{Im}\varphi = n$ **не следует**, что $V = \operatorname{Ker}\varphi \oplus \operatorname{Im}\varphi$. Например, для оператора дифференцирования $d$ в $P_3[x]$: $\operatorname{Ker} d = \langle 1 \rangle \subset \langle 1, x, x^2 \rangle = \operatorname{Im} d$.
+:::
 
 ---
 
-## Вопросы для самопроверки
+## § 3. Действия над линейными операторами и обратимость
 
-1. Какое отображение называется линейным оператором?
-2. Как строится матрица линейного оператора в заданном базисе?
-3. Что такое ядро и образ оператора? Какая между ними связь по размерности?
-4. Как находятся собственные значения и собственные векторы линейного оператора?
+Пусть $\varphi_1, \varphi_2$ — линейные операторы в $V$ с матрицами $A, B$ в одном базисе.
+
+| Операция | Определение | Матрица в базисе |
+| :--- | :--- | :--- |
+| Сумма $\varphi_1 + \varphi_2$ | $(\varphi_1 + \varphi_2)(\mathbf{x}) = \varphi_1(\mathbf{x}) + \varphi_2(\mathbf{x})$ | $A + B$ |
+| Умножение на число $\lambda \varphi_1$ | $(\lambda \varphi_1)(\mathbf{x}) = \lambda \varphi_1(\mathbf{x})$ | $\lambda A$ |
+| Произведение $\varphi_1 \cdot \varphi_2$ | $(\varphi_1 \cdot \varphi_2)(\mathbf{x}) = \varphi_2(\varphi_1(\mathbf{x}))$ | $B \cdot A$ (обратный порядок!) |
+
+:::caution[Важно о порядке умножения]
+В принятой в лекциях конвенции запись $\varphi_1 \cdot \varphi_2$ означает «сначала применить $\varphi_1$, затем $\varphi_2$», то есть $(\varphi_1 \cdot \varphi_2)(\mathbf{x}) = \varphi_2(\varphi_1(\mathbf{x}))$. Поэтому матрица произведения равна $B \cdot A = A_{\varphi_2} \cdot A_{\varphi_1}$.
+:::
+
+**Обратный оператор** $\psi = \varphi^{-1}$ удовлетворяет условию $\psi \cdot \varphi = \varphi \cdot \psi = \operatorname{id}$, а его матрица равна $A_\varphi^{-1}$.
+
+### Равносильные критерии обратимости оператора $\varphi$
+
+Оператор $\varphi$ в конечномерном пространстве $V$ ($\dim V = n$) обратим тогда и только тогда, когда выполнено любое из условий:
+
+1. матрица $A_\varphi$ обратима ($\det A_\varphi \neq 0$);
+2. $\operatorname{rk} A_\varphi = n$;
+3. $\operatorname{Ker}\varphi = \{\mathbf{0}\}$ (инъективность);
+4. $\operatorname{Im}\varphi = V$ (сюръективность);
+5. $\varphi$ является автоморфизмом (изоморфизмом $V$ на себя).
+
+---
+
+## § 4. Геометрические операторы в пространстве $\mathbb{R}^3$
+
+Пусть $l$ — прямая через начало координат с направляющим вектором $\mathbf{l}$, $\pi$ — плоскость через начало координат с вектором нормали $\mathbf{n}$.
+
+1. **Ортогональное проектирование на ось $l$:**
+   $$
+   \operatorname{pr}_l(\mathbf{a}) = \frac{(\mathbf{a}, \mathbf{l})}{|\mathbf{l}|^2}\,\mathbf{l}
+   $$
+   $\operatorname{Im} = \langle \mathbf{l} \rangle$, $\operatorname{Ker} = \pi$ (плоскость $(\mathbf{x}, \mathbf{l}) = 0$). Оператор необратим.
+
+2. **Ортогональное проектирование на плоскость $\pi$:**
+   $$
+   \operatorname{pr}_\pi(\mathbf{a}) = \mathbf{a} - \frac{(\mathbf{a}, \mathbf{n})}{|\mathbf{n}|^2}\,\mathbf{n}
+   $$
+   $\operatorname{Im} = \pi$, $\operatorname{Ker} = \langle \mathbf{n} \rangle$. Оператор необратим.
+
+3. **Зеркальное отражение (симметрия) относительно плоскости $\pi$:**
+   $$
+   \mathbf{s}_\pi(\mathbf{a}) = \mathbf{a} - \frac{2(\mathbf{a}, \mathbf{n})}{|\mathbf{n}|^2}\,\mathbf{n}
+   $$
+   Обратим, $\mathbf{s}_\pi^{-1} = \mathbf{s}_\pi$, $\operatorname{Ker} = \{\mathbf{0}\}$, $\operatorname{Im} = \mathbb{R}^3$.
+
+4. **Зеркальное отражение относительно прямой $l$:**
+   $$
+   \mathbf{s}_l(\mathbf{a}) = \frac{2(\mathbf{a}, \mathbf{l})}{|\mathbf{l}|^2}\,\mathbf{l} - \mathbf{a}
+   $$
+   Обратим, $\mathbf{s}_l^{-1} = \mathbf{s}_l$, $\operatorname{Ker} = \{\mathbf{0}\}$, $\operatorname{Im} = \mathbb{R}^3$.
+
+5. **Векторное умножение на фиксированный вектор $\mathbf{d} \neq \mathbf{0}$:** $\delta(\mathbf{x}) = [\mathbf{x}, \mathbf{d}]$.
+   Представляет собой композицию проектирования на перпендикулярную $\mathbf{d}$ плоскость, поворота на $90^\circ$ вокруг $\mathbf{d}$ и растяжения в $|\mathbf{d}|$ раз. $\operatorname{Ker}\delta = \langle \mathbf{d} \rangle$, $\operatorname{Im}\delta$ — плоскость, ортогональная $\mathbf{d}$. Оператор необратим.
+
+6. **Поворот вокруг оси $OY$ на $45^\circ$:**
+   $$
+   A_\phi = \begin{pmatrix} \frac{\sqrt{2}}{2} & 0 & \frac{\sqrt{2}}{2} \\ 0 & 1 & 0 \\ -\frac{\sqrt{2}}{2} & 0 & \frac{\sqrt{2}}{2} \end{pmatrix}, \qquad \det A_\phi = 1.
+   $$
+   Обратим; обратный оператор — поворот на $45^\circ$ в противоположную сторону.
+
+---
+
+## § 5. Пример анализа композиции операторов (домашняя работа 3)
+
+Для операторов $\phi$ (поворот на $45^\circ$ вокруг $OY$) и $\sigma$ (отражение относительно плоскости $y = z$ с матрицей $A_\sigma = \begin{pmatrix} 1 & 0 & 0 \\ 0 & 0 & 1 \\ 0 & 1 & 0 \end{pmatrix}$):
+
+$$
+A_{\phi\sigma} = A_\sigma \cdot A_\phi = \begin{pmatrix} 1 & 0 & 0 \\ 0 & 0 & 1 \\ 0 & 1 & 0 \end{pmatrix} \begin{pmatrix} \frac{\sqrt{2}}{2} & 0 & \frac{\sqrt{2}}{2} \\ 0 & 1 & 0 \\ -\frac{\sqrt{2}}{2} & 0 & \frac{\sqrt{2}}{2} \end{pmatrix} = \begin{pmatrix} \frac{\sqrt{2}}{2} & 0 & \frac{\sqrt{2}}{2} \\ -\frac{\sqrt{2}}{2} & 0 & \frac{\sqrt{2}}{2} \\ 0 & 1 & 0 \end{pmatrix}.
+$$
+
+Оба оператора обратимы, поэтому обратим и $\phi\sigma$, причём $(\phi\sigma)^{-1} = \sigma^{-1} \cdot \phi^{-1}$ (сначала отражение, затем обратный поворот).

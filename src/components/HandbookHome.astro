@@ -20,6 +20,7 @@ function pluralMaterials(n: number): string {
 ---
 
 <div class="hb-landing-marker not-content">
+  <canvas id="plum-ambient-bg" class="plum-ambient-bg" aria-hidden="true"></canvas>
   <section class="hb-hero">
     <div class="hb-hero-copy">
       <h1 id="_top" class="hb-title">
@@ -164,6 +165,7 @@ function pluralMaterials(n: number): string {
 
 <script>
   import '../scripts/plum-crate';
+  import '../scripts/ambient-plums';
 
   const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-course-filter]'));
   const buckets = Array.from(document.querySelectorAll<HTMLElement>('[data-course-bucket]'));

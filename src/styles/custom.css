@@ -798,6 +798,17 @@ starlight-toc a[aria-current='true'] {
 .hb-landing-marker ~ *,
 .hb-hero {
   position: relative;
+  z-index: 2;
+}
+
+/* Фоновые пролетающие сливы на главной странице (строго позади карточек и текста) */
+.plum-ambient-bg {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 0;
 }
 
 .hb-hero {
