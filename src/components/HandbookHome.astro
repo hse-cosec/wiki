@@ -6,17 +6,6 @@ const courseBuckets = groupSubjectsByCourse(groups);
 const hasCourses = groups.some((g) => g.course !== undefined);
 const showCourseTabs = hasCourses && courseBuckets.length > 1;
 const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
-const firstCourseHref = groups[0]
-  ? `${base}/subjects/${groups[0].slug}/`
-  : `${base}/subjects/demo-course/`;
-
-function pluralMaterials(n: number): string {
-  const mod10 = n % 10;
-  const mod100 = n % 100;
-  if (mod10 === 1 && mod100 !== 11) return `${n} страница`;
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} страницы`;
-  return `${n} страниц`;
-}
 ---
 
 <div class="hb-landing-marker not-content">
@@ -30,14 +19,6 @@ function pluralMaterials(n: number): string {
         Материалы от КБшников для КБшников: конспекты, ответники, гайды и разборы задач за все курсы.
       </p>
       <p class="hb-ps">P.S. Сливы не публикуются!</p>
-      <div class="hb-cta-row">
-        <a class="hb-btn hb-btn--primary" href={firstCourseHref}>
-          Открыть материалы →
-        </a>
-        <a class="hb-btn" href={`${base}/editor/?mode=new`}>
-          Поделиться конспектом
-        </a>
-      </div>
     </div>
 
     <div
@@ -86,17 +67,8 @@ function pluralMaterials(n: number): string {
             <div class="hb-course-grid">
               {bucket.groups.map((group) => (
                 <a class="hb-course-card" href={`${base}/subjects/${group.slug}/`}>
-                  <div class="hb-course-head">
-                    <h4 class="hb-course-title">{group.title}</h4>
-                    <span class="hb-course-badge">{pluralMaterials(group.docs.length)}</span>
-                  </div>
-                  <p class="hb-course-desc">
-                    {group.description ?? 'Конспекты лекций, ответники, гайды и разборы задач.'}
-                  </p>
-                  <div class="hb-course-foot">
-                    <span>Перейти к материалам</span>
-                    <span class="hb-course-arrow" aria-hidden="true">→</span>
-                  </div>
+                  <h4 class="hb-course-title">{group.title}</h4>
+                  <span class="hb-course-arrow" aria-hidden="true">→</span>
                 </a>
               ))}
             </div>
@@ -107,17 +79,8 @@ function pluralMaterials(n: number): string {
       <div class="hb-course-grid">
         {groups.map((group) => (
           <a class="hb-course-card" href={`${base}/subjects/${group.slug}/`}>
-            <div class="hb-course-head">
-              <h3 class="hb-course-title">{group.title}</h3>
-              <span class="hb-course-badge">{pluralMaterials(group.docs.length)}</span>
-            </div>
-            <p class="hb-course-desc">
-              {group.description ?? 'Конспекты лекций, ответники, гайды и разборы задач.'}
-            </p>
-            <div class="hb-course-foot">
-              <span>Перейти к материалам</span>
-              <span class="hb-course-arrow" aria-hidden="true">→</span>
-            </div>
+            <h3 class="hb-course-title">{group.title}</h3>
+            <span class="hb-course-arrow" aria-hidden="true">→</span>
           </a>
         ))}
       </div>

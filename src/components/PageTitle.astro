@@ -9,11 +9,6 @@ const { status } = entry.data;
 const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
 const apiUrl = (import.meta.env.PUBLIC_WIKI_API_URL ?? '').trim().replace(/\/+$/, '');
 const isSubjectDoc = entry.id.startsWith('subjects/');
-const markdownHref = isSubjectDoc ? `${base}/${entry.id}.md` : null;
-const subjectIndexMatch = entry.id.match(/^subjects\/([^/]+)$/);
-const subjectBundleHref = subjectIndexMatch
-  ? `${base}/subjects/${subjectIndexMatch[1]}/llms-full.txt`
-  : null;
 const repoFilePath = entry.filePath ?? `src/content/docs/${entry.id}.md`;
 const editorHref = isSubjectDoc
   ? `${base}/editor/?path=${encodeURIComponent(repoFilePath)}`
@@ -54,16 +49,6 @@ const editorHref = isSubjectDoc
         {editorHref && (
           <a class="doc-meta-pill doc-meta-pill--accent" href={editorHref} title="Редактировать статью во встроенном редакторе">
             Редактировать
-          </a>
-        )}
-        {markdownHref && (
-          <a class="doc-meta-pill" href={markdownHref} title="Открыть исходник страницы в Markdown">
-            .md
-          </a>
-        )}
-        {subjectBundleHref && (
-          <a class="doc-meta-pill" href={subjectBundleHref} title="Весь курс одним текстовым файлом">
-            Весь курс (.txt)
           </a>
         )}
       </div>
