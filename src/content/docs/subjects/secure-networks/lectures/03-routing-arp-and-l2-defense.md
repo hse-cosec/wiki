@@ -2,7 +2,6 @@
 title: Лекция 3. Маршрутизация TCP/IP, протокол ARP, атаки и защита на L2
 description: Выбор маршрута по LPM, прямая и косвенная доставка, изменение MAC и TTL на маршрутизаторе, работа ARP, RARP и NDP, атаки ARP-spoofing (arpspoof), защита с помощью DHCP snooping, DAI, статических записей и arpwatch.
 status: AI-draft
-source: 144244_Ответник_по_ОПЗС_5_курс__2_модуль_1_pdf.md, Ответник_по_ОПЗС_5_курс_2_модуль_pdf.md, Лекции_по_ОПЗС_5_курс_2_модуль_pdf.md
 sidebar:
   order: 3
 ---

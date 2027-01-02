@@ -2,7 +2,6 @@
 title: Практика 2. Разбор Mock Variant 3 и типичные ловушки
 description: Полный разбор Mock Variant 3 с официальными ключами из исходника (Listening о неформальных сиделках, Speaking и Reading о детской литературе), а также памятка по типичным ошибкам экзамена.
 status: AI-draft
-source: Mock_variant_3_pdf.md
 sidebar:
   order: 2
 ---

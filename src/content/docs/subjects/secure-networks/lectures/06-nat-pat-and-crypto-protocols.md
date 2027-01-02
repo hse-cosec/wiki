@@ -2,7 +2,6 @@
 title: Лекция 6. NAT/PAT, FTP через NAT и криптографическая защита сетевого трафика
 description: Типы и механика NAT/PAT (статический, динамический, прямой, реверсный, SNAT/DNAT/MASQUERADE, IPsplit), пересчёт контрольных сумм и SEQ/ACK, работа FTP через NAT (PORT/PASV/EPSV), влияние NAT на вредоносное ПО и криптографическая защита сетей (TLS/SSL, VPN, PKI, SSH, DNSSEC, IPsec).
 status: AI-draft
-source: 144244_Ответник_по_ОПЗС_5_курс__2_модуль_1_pdf.md, Ответник_по_ОПЗС_5_курс_2_модуль_pdf.md, Лекции_по_ОПЗС_5_курс_2_модуль_pdf.md, comp-net-terms_pdf.md
 sidebar:
   order: 6
 ---

@@ -2,7 +2,6 @@
 title: Лекция 8. Многопоточность, сопрограммы, модули, chrono и архитектура ЭВМ
 description: std::thread, std::jthread, std::async/future/promise, мьютексы, RAII-обёртки, condition_variable, семафоры, барьеры, атомарные операции, сопрограммы C++20, модули, chrono, filesystem, архитектура фон Неймана, таксономия Флинна, CISC и RISC.
 status: AI-draft
-source: Ответник_ЯПЫ_2_курс_2_модуль_pdf.md
 sidebar:
   order: 8
 ---

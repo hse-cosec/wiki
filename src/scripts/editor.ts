@@ -158,7 +158,6 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
   const courseEl = $<HTMLSelectElement>('fm-course');
   const descEl = $<HTMLInputElement>('fm-description');
   const statusEl = $<HTMLSelectElement>('fm-status');
-  const sourceEl = $<HTMLInputElement>('fm-source');
   const orderEl = $<HTMLInputElement>('fm-order');
 
   const bodyEl = $<HTMLTextAreaElement>('md-body');
@@ -263,7 +262,6 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
     if (courseEl.value) parts.push(`${courseEl.value} курс`);
     if (statusEl.value) parts.push(statusEl.value);
     if (orderEl.value.trim()) parts.push(`#${orderEl.value.trim()}`);
-    if (sourceEl.value.trim()) parts.push('источник указан');
     propsSummaryEl.textContent = parts.length > 0 ? `· ${parts.join(' · ')}` : '';
   };
 
@@ -310,7 +308,6 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
         description: descEl.value.trim(),
         course: courseEl.value.trim(),
         status: statusVal,
-        source: sourceEl.value.trim(),
         sidebarOrder: orderEl.value.trim(),
         extraLines: extraFrontmatterLines,
       },
@@ -331,7 +328,6 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
       courseEl.value = '';
       descEl.value = '';
       statusEl.value = 'AI-draft';
-      sourceEl.value = '';
       orderEl.value = '1';
       extraFrontmatterLines = [];
       bodyEl.value = isIndex ? DEFAULT_COURSE_BODY : DEFAULT_LECTURE_BODY;
@@ -400,7 +396,6 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
       courseEl.value = parsed.fm.course;
       descEl.value = parsed.fm.description;
       statusEl.value = parsed.fm.status;
-      sourceEl.value = parsed.fm.source;
       orderEl.value = parsed.fm.sidebarOrder;
       extraFrontmatterLines = parsed.fm.extraLines;
       bodyEl.value = parsed.body;
@@ -589,7 +584,6 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
 
   courseEl.addEventListener('change', updatePropsSummary);
   statusEl.addEventListener('change', updatePropsSummary);
-  sourceEl.addEventListener('input', updatePropsSummary);
   orderEl.addEventListener('input', updatePropsSummary);
 
   viewEditBtn.addEventListener('click', () => setView('edit'));

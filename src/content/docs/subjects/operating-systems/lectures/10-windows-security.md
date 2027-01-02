@@ -2,7 +2,6 @@
 title: Лекция 10. Архитектура Windows NT и подсистема прав доступа и безопасности
 description: Многоуровневая архитектура Windows NT (HAL, микроядро, DPC/APC, диспетчеры Executive, подсистемы окружения), а также механизмы защиты памяти, прав доступа UNIX/POSIX (UID/GID, setuid/setgid, umask, access, chroot) и принцип минимума привилегий.
 status: AI-draft
-source: Ответник_по_ОСям_4_курс_2_модуль_pdf.md, ДЗ-1_по_ОС_pdf.md, ДЗ-2_по_ОС_pdf.md
 sidebar:
   order: 10
 ---

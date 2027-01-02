@@ -2,7 +2,6 @@
 title: Лекция 6. Логистическая регрессия и метод опорных векторов (SVM)
 description: Оценивание вероятностей, log-loss как максимум правдоподобия, экспонентные семейства плотностей, Hard и Soft Margin SVM, двойственная задача, ядра и спрямляющие пространства, обзор RVM.
 status: AI-draft
-source: lecture06-linclass_pdf.md, 95007_L5-7_pdf.md
 sidebar:
   order: 7
 ---

@@ -6,7 +6,6 @@ export interface FrontmatterData {
   description: string;
   course: string;
   status: 'AI-draft' | 'Verified' | '';
-  source: string;
   sidebarOrder: string;
   extraLines: string[];
 }
@@ -43,7 +42,6 @@ export function parseMarkdownFile(raw: string): { fm: FrontmatterData; body: str
     description: '',
     course: '',
     status: 'AI-draft',
-    source: '',
     sidebarOrder: '',
     extraLines: [],
   };
@@ -89,7 +87,7 @@ export function parseMarkdownFile(raw: string): { fm: FrontmatterData; body: str
     else if (key === 'description') fm.description = value;
     else if (key === 'course' && /^[1-5]$/.test(value)) fm.course = value;
     else if (key === 'status' && (value === 'AI-draft' || value === 'Verified')) fm.status = value;
-    else if (key === 'source') fm.source = value;
+    else if (key === 'source') continue;
     else fm.extraLines.push(line);
   }
 
@@ -107,9 +105,6 @@ export function serializeMarkdownFile(fm: FrontmatterData, body: string): string
   }
   if (fm.status) {
     lines.push(`status: ${fm.status}`);
-  }
-  if (fm.source.trim()) {
-    lines.push(`source: ${formatYamlValue(fm.source)}`);
   }
   if (fm.sidebarOrder.trim() && /^\d+$/.test(fm.sidebarOrder.trim())) {
     lines.push('sidebar:');

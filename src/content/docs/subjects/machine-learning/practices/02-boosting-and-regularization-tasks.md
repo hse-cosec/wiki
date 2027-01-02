@@ -2,7 +2,6 @@
 title: Практика 2. Задачи по бустингу, регуляризации и CNN
 description: Разбор задач на расчёт сдвигов и асимптотику градиентного бустинга, пошаговый практикум по мультиколлинеарности и Lasso/Ridge на bikes_rent.csv и настройка LeNet-5 на MNIST в PyTorch.
 status: AI-draft
-source: sem09-gbm-part1_pdf.md, homework_2_ipynb.md, 101245_Дзшка_по_машинному_4_ipynb.md
 sidebar:
   order: 11
 ---

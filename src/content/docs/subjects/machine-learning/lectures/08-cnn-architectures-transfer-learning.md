@@ -2,7 +2,6 @@
 title: Лекция 8. Архитектуры свёрточных нейросетей и Transfer Learning
 description: Эволюция CNN на ImageNet (LeNet-5, AlexNet, VGG, GoogleNet/Inception, ResNet, DenseNet), проблема затухания градиентов, Skip Connections, перенос обучения (Transfer Learning), заморозка слоёв и fine-tuning.
 status: AI-draft
-source: DLS-CNN_Architectures_pdf.md, 101245_Дзшка_по_машинному_4_ipynb.md
 sidebar:
   order: 9
 ---

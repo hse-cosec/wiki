@@ -29,7 +29,6 @@ export const GET: APIRoute = async ({ site }) => {
       const mdUrl = absUrl(site, `${doc.id}.md`);
       const tags: string[] = [];
       if (doc.data.status) tags.push(`status: ${doc.data.status}`);
-      if (doc.data.source) tags.push(`source: ${doc.data.source}`);
       const suffix = [
         doc.data.description,
         tags.length > 0 ? `[${tags.join(', ')}]` : '',

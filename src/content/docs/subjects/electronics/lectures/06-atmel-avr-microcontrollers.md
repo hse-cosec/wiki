@@ -2,7 +2,6 @@
 title: Лекция 6. Микроконтроллеры семейства Atmel AVR
 description: Усовершенствованная RISC и гарвардская архитектура AVR, подсемейства Classic, ATtiny и ATmega, периферия, сравнительные характеристики моделей и новые линейки AVR-DA, AVR-DB, AVR-DD.
 status: AI-draft
-source: 53880_Atmel_AVR-2_pdf.md
 sidebar:
   order: 7
 ---

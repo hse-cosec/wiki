@@ -2,7 +2,6 @@
 title: Лекция 2. Шаблоны и структура эссе
 description: Правила академического письма (Do's & Don'ts), подробные шаблоны для эссе Discuss both views, Advantages and Disadvantages и Do the advantages outweigh disadvantages?, чек-лист из 15 пунктов.
 status: AI-draft
-source: discuss_both_views_vs_adv_disadv_template_pdf.md, 19243_Essay_type_3__Do_the_advantages_outweigh_disadvantages__pdf.md
 sidebar:
   order: 2
 ---

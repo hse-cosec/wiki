@@ -3,7 +3,6 @@ title: Английский язык (подготовка к экзамену)
 description: Материалы для подготовки к внутреннему интегративному экзамену по английскому языку (1 курс, модуль 4) — структура, критерии оценивания, шаблоны эссе, правила Speaking и разборы Mock Variants 1–3.
 course: 1
 status: AI-draft
-source: SoFL_Integrative_Exam_structure_Vnutrenniy_ekzamen_docx.md, Комментарии_по_экзамену_docx.md, discuss_both_views_vs_adv_disadv_template_pdf.md, 19243_Essay_type_3__Do_the_advantages_outweigh_disadvantages__pdf.md, 84959_Dialogue_Rules_and_Tips_pdf.md, Mock_variant_1_pdf.md, Mock_variant_2_pdf.md, Mock_variant_3_pdf.md
 sidebar:
   order: 1
 ---

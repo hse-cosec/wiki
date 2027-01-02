@@ -21,7 +21,6 @@ export const GET: APIRoute = async ({ site }) => {
         title: doc.data.title,
         description: doc.data.description ?? null,
         status: doc.data.status ?? null,
-        source: doc.data.source ?? null,
         url: absUrl(site, `${doc.id}/`),
         markdownUrl: absUrl(site, `${doc.id}.md`),
       })),

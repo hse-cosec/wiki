@@ -2,7 +2,6 @@
 title: Лекция 8. СОВ/СОА, снифферы, зеркалирование портов, libpcap и сканирование сетей
 description: Системы обнаружения и предотвращения вторжений (СОА/СОВ/СОПКА, IDS/IPS, DPI, Snort/Suricata, метрики Recall/FPR/Precision, 152-ФЗ и 126-ФЗ), снифферы (bus mastering, dsniff, sslstrip, SSLKEYLOGFILE), SPAN/RSPAN/ERSPAN/TAP, libpcap/BPF, tcpdump/tcpick/Wireshark/tshark/arpwatch, учёт узлов, Nmap и оценка уязвимостей.
 status: AI-draft
-source: 144244_Ответник_по_ОПЗС_5_курс__2_модуль_1_pdf.md, Ответник_по_ОПЗС_5_курс_2_модуль_pdf.md, Лекции_по_ОПЗС_5_курс_2_модуль_pdf.md
 sidebar:
   order: 8
 ---

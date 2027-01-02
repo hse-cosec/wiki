@@ -2,7 +2,6 @@
 title: Практика 1. Разбор Mock Variant 1 и Mock Variant 2
 description: Тренировочные задания и разбор Listening, Speaking, Writing и Reading из Mock Variants 1 и 2 — эпидемии, Лиссабонское землетрясение 1775 года, вертикальные фермы и текстильная фабрика в Лоуэлле.
 status: AI-draft
-source: Mock_variant_1_pdf.md, Mock_variant_2_pdf.md
 sidebar:
   order: 1
 ---

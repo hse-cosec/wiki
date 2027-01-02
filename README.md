@@ -9,7 +9,7 @@
 - **Автогенерация бокового меню** по структуре папок внутри `src/content/docs/subjects/`.
 - **Формулы LaTeX** (`remark-math` + `rehype-katex`, локальные шрифты и стили KaTeX без внешних CDN).
 - **Диаграммы Mermaid** в обычных блоках ```` ```mermaid ```` с поддержкой светлой и тёмной темы (без Playwright на этапе сборки).
-- **Валидация метаданных** в `src/content.config.ts` (`status: AI-draft | Verified`, `source`).
+- **Валидация метаданных** в `src/content.config.ts` (`status: AI-draft | Verified`).
 - **Автодеплой на GitHub Pages** через GitHub Actions с зафиксированным `pnpm-lock.yaml`.
 
 ## Деплой на GitHub Pages

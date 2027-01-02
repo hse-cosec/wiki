@@ -2,7 +2,6 @@
 title: Лекция 3. Speaking — монолог и формат Dialogue
 description: Требования к аргументированному монологу на внутреннем экзамене (3–5 минут), темы из Mock Variants 1–3, правила парного диалога с mind map и банк полезных фраз.
 status: AI-draft
-source: SoFL_Integrative_Exam_structure_Vnutrenniy_ekzamen_docx.md, Комментарии_по_экзамену_docx.md, 84959_Dialogue_Rules_and_Tips_pdf.md, Mock_variant_1_pdf.md, Mock_variant_2_pdf.md, Mock_variant_3_pdf.md
 sidebar:
   order: 3
 ---

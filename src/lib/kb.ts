@@ -112,7 +112,6 @@ export function renderDocMarkdown(doc: DocEntry, site?: URL): string {
     `- Markdown: ${absUrl(site, `${doc.id}.md`)}`,
   ];
   if (doc.data.status) metaLines.push(`- Status: ${doc.data.status}`);
-  if (doc.data.source) metaLines.push(`- Source: ${doc.data.source}`);
   if (doc.data.description) metaLines.push(`- Description: ${doc.data.description}`);
 
   const body = (doc.body ?? '').trim();

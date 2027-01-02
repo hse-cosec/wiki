@@ -2,7 +2,6 @@
 title: Лекция 5. Метрики качества классификации и ранжирования
 description: Доля правильных ответов (accuracy), матрица ошибок, precision, recall, F-мера, R-точность, AP, lift, ROC-кривая, AUC-ROC, индекс Джини, PR-кривая и парадоксы несбалансированных выборок.
 status: AI-draft
-source: lecture05-linclass_pdf.md, 95007_L5-7_pdf.md, sem08-bvd_pdf.md
 sidebar:
   order: 6
 ---

@@ -2,7 +2,6 @@
 title: "Лекция 4. Некриптографическая защита TCP/IP: TCP-инъекции, IP- и DNS-spoofing"
 description: "Уязвимости открытых протоколов (BOOTP/TFTP, NFS, Telnet), нумерация байтов и рукопожатие TCP, TCP-инъекция и tcpkill, challenge ACK (RFC 5961), IP-spoofing, BCP 38 и uRPF, DNS-spoofing и границы некриптографической защиты."
 status: AI-draft
-source: "144244_Ответник_по_ОПЗС_5_курс__2_модуль_1_pdf.md, Ответник_по_ОПЗС_5_курс_2_модуль_pdf.md, Лекции_по_ОПЗС_5_курс_2_модуль_pdf.md"
 sidebar:
   order: 4
 ---

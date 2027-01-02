@@ -2,7 +2,6 @@
 title: Лекция 1. Структура экзамена и критерии оценивания
 description: Подробный регламент внутреннего интегративного экзамена (Listening, Speaking, Writing, Reading), организационные правила и критерии оценивания Writing и Speaking (максимум 10 баллов).
 status: AI-draft
-source: SoFL_Integrative_Exam_structure_Vnutrenniy_ekzamen_docx.md, Комментарии_по_экзамену_docx.md
 sidebar:
   order: 1
 ---

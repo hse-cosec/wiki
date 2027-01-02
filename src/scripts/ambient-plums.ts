@@ -91,7 +91,7 @@ function drawAmbientPlum(
   ctx.arc(0, 0, r * 1.55, 0, Math.PI * 2);
   ctx.fill();
 
-  // Plum body silhouette (matches plum-crate.ts profile)
+  // Plum body silhouette
   const bodyGrad = ctx.createRadialGradient(-r * 0.34, -r * 0.36, r * 0.1, 0, 0, r * 1.24);
   bodyGrad.addColorStop(0, c0);
   bodyGrad.addColorStop(0.3, c1);

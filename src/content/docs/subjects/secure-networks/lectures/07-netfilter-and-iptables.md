@@ -2,7 +2,6 @@
 title: Лекция 7. Подсистема Netfilter и фильтрация трафика с помощью iptables
 description: Устройство Netfilter в Linux, таблицы filter/nat/mangle/raw/security, встроенные и пользовательские цепочки, схема прохождения пакетов, действия ACCEPT/DROP/REJECT/LOG/RETURN, правила NAT и построение защищённого шлюза с DMZ, тестирование и безопасный откат.
 status: AI-draft
-source: 144244_Ответник_по_ОПЗС_5_курс__2_модуль_1_pdf.md, Ответник_по_ОПЗС_5_курс_2_модуль_pdf.md, Лекции_по_ОПЗС_5_курс_2_модуль_pdf.md
 sidebar:
   order: 7
 ---

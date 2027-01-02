@@ -12,8 +12,6 @@ export const collections = {
         course: z.number().int().min(1).max(5).optional(),
         // Статус проверки конспекта: черновик (например, после ИИ) или проверенный материал
         status: z.enum(['AI-draft', 'Verified']).optional(),
-        // Ссылка на исходник или название исходного файла/презентации
-        source: z.string().optional(),
       }),
     }),
   }),

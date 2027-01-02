@@ -3,7 +3,6 @@ title: "Машинное обучение"
 description: "Полный курс лекций и практик по машинному обучению (3 курс ФКН ВШЭ): байесовская классификация, линейная регрессия и регуляризация, линейная классификация, метрики качества, логистическая регрессия, SVM, градиентный бустинг, BVD и архитектуры CNN."
 course: 3
 status: AI-draft
-source: "95008_Lection1_pdf.md, 95009_Lection2-3_pdf.md, 95007_L5-7_pdf.md, lecture05-linclass_pdf.md, lecture06-linclass_pdf.md, sem08-bvd_pdf.md, sem09-gbm-part1_pdf.md, DLS-CNN_Architectures_pdf.md, homework_2_ipynb.md, 101245_Дзшка_по_машинному_4_ipynb.md"
 sidebar:
   order: 1
 ---

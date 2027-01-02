@@ -2,7 +2,6 @@
 title: Лекция 6. Организационные модели центров мониторинга безопасности (SOC)
 description: Понятие и задачи Security Operations Center (SOC), три базовых элемента (люди, процессы, технологии), сравнение моделей In-House, Outsourced/MSSP и Hybrid, а также альтернативные архитектуры (Tiered/Parent, vSOC, CloudSOC, AI-SOC, GSOC).
 status: AI-draft
-source: МБКС_pptx.md
 sidebar:
   order: 7
 ---
