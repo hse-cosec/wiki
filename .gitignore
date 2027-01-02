@@ -24,3 +24,8 @@ pnpm-debug.log*
 !.vscode/launch.json
 all-materials/
 extra/
+
+# Python / local scripts
+__pycache__/
+*.pyc
+scripts/video-to-bundle.py
