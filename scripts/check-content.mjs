@@ -75,6 +75,30 @@ for (const filePath of allDocs) {
       `${relativePath}: добавьте пустую строку после </summary> внутри <details>, чтобы Markdown и формулы корректно отображались.`,
     );
   }
+
+  // 6. Проверка отсутствия папок practices/ и битых ссылок на practices/
+  if (relativePath.includes('/practices/')) {
+    errors.push(
+      `${relativePath}: отдельная папка practices/ упразднена — переносите задачи в раздел «Задачи на отработку» в конце соответствующей лекции.`,
+    );
+  }
+  if (/\]\([^)]*practices\//.test(withoutCode)) {
+    errors.push(
+      `${relativePath}: найдена ссылка на упразднённую папку practices/.`,
+    );
+  }
+
+  // 7. Проверка отсутствия дат лекций и ссылок на страницы PDF-исходников
+  if (/^Лекция\s+\d+\s*\(\d{2}\.\d{2}\.\d{4}\)/m.test(withoutCode)) {
+    errors.push(
+      `${relativePath}: найдена дата лекции вида «Лекция N (ДД.ММ.ГГГГ)» — уберите её, материал должен быть самодостаточным.`,
+    );
+  }
+  if (/\(стр\.\s*\d+/.test(withoutCode)) {
+    errors.push(
+      `${relativePath}: найдена ссылка на страницы исходника «(стр. ...)» — уберите её.`,
+    );
+  }
 }
 
 if (errors.length > 0) {

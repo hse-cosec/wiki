@@ -7,7 +7,6 @@ type SidebarEntry = NonNullable<
 
 const FOLDER_LABELS: Record<string, string> = {
   lectures: 'Лекции',
-  practices: 'Практики',
   seminars: 'Семинары',
   labs: 'Лабораторные',
   homework: 'Домашние задания',

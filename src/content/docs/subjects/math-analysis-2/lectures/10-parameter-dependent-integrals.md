@@ -6,9 +6,17 @@ sidebar:
   order: 11
 ---
 
+## Зачем варьировать параметр под знаком интеграла?
+
+Очень многие важные интегралы — такие как $\int_0^{+\infty} e^{-x^2}\,dx$ (распределение Гаусса) или $\int_0^{+\infty} \frac{\sin x}{x}\,dx$ (обработка сигналов) — **не выражаются через элементарные функции** в виде первообразной. Как же вычислить их точные числовые значения?
+
+Один из самых мощных приёмов анализа («метод Фейнмана») состоит в том, чтобы **ввести параметр** $y$, рассмотреть функцию $F(y) = \int f(x, y)\,dx$, а затем продифференцировать или проинтегрировать $F(y)$ по параметру $y$! После перестановки операций под знаком интеграла выражение часто упрощается и берётся элементарно. Чтобы обосновать законность таких перестановок для несобственных интегралов, нам снова понадобится **равномерная сходимость**.
+
+---
+
 ## 1. Собственные интегралы, зависящие от параметра
 
-Пусть $\Pi = \{(x, y) \in \mathbb{R}^2 : a \le x \le b,\ c \le y \le d\}$ — компактный прямоугольник. Для функции $f(x, y)$ определена функция
+Пусть $\Pi = \{(x, y) \in \mathbb{R}^2 : a \le x \le b,\ c \le y \le d\}$ — компактный прямоугольник. Для непрерывной на $\Pi$ функции $f(x, y)$ определена функция
 
 $$
 F(y) = \int_{a}^{b} f(x, y)\,dx, \qquad y \in [c, d].
@@ -20,47 +28,71 @@ $$
 F(y) = \int_{\varphi(y)}^{\psi(y)} f(x, y)\,dx.
 $$
 
-:::note[Теорема (непрерывность)]
-Если $f \in C(\Pi)$, то $F(y) = \int_a^b f(x, y)\,dx$ непрерывна на $[c, d]$.
+:::note[Теорема (непрерывность интеграла по параметру)]
+Если $f \in C(\Pi)$, то функция $F(y) = \int_a^b f(x, y)\,dx$ непрерывна на $[c, d]$.
 
-Если кроме того $\varphi, \psi \in C[c, d]$ и $a \le \varphi(y), \psi(y) \le b$, то непрерывна и $F(y) = \int_{\varphi(y)}^{\psi(y)} f(x, y)\,dx$.
+Если кроме того $\varphi, \psi \in C[c, d]$ и $a \le \varphi(y), \psi(y) \le b$, то непрерывна и функция $F(y) = \int_{\varphi(y)}^{\psi(y)} f(x, y)\,dx$.
 :::
+
+**Идея.** Непрерывная функция $f$ на компакте $\Pi$ *равномерно* непрерывна по теореме Кантора, поэтому при малом сдвиге $\Delta y$ подынтегральное выражение меняется меньше чем на $\frac{\varepsilon}{b - a}$ сразу для всех $x \in [a, b]$.
 
 <details>
 <summary>Доказательство (для постоянных пределов)</summary>
 
-По теореме Кантора $f \in C(\Pi)$ равномерно непрерывна на компакте $\Pi$. Для любого $\varepsilon > 0$ найдётся $\delta > 0$, что при $|y - y_0| < \delta$ для всех $x \in [a, b]$ выполнено $|f(x, y) - f(x, y_0)| < \frac{\varepsilon}{b - a}$. Тогда
+Зафиксируем $y_0 \in [c, d]$ и произвольное $\varepsilon > 0$. По теореме Кантора функция $f \in C(\Pi)$ равномерно непрерывна на замкнутом ограниченном прямоугольнике $\Pi$. Значит, существует $\delta > 0$ такое, что для любых $(x, y), (x, y_0) \in \Pi$ с условием $|y - y_0| < \delta$ выполнено
 
 $$
-|F(y) - F(y_0)| \le \int_{a}^{b} |f(x, y) - f(x, y_0)|\,dx < \frac{\varepsilon}{b - a}(b - a) = \varepsilon.
+|f(x, y) - f(x, y_0)| < \frac{\varepsilon}{b - a} \qquad \forall x \in [a, b].
 $$
+
+При $|y - y_0| < \delta$ оценим приращение интеграла:
+
+$$
+|F(y) - F(y_0)| = \left|\int_{a}^{b} \big(f(x, y) - f(x, y_0)\big)\,dx\right| \le \int_{a}^{b} |f(x, y) - f(x, y_0)|\,dx < \frac{\varepsilon}{b - a} \cdot (b - a) = \varepsilon.
+$$
+
+Это и означает непрерывность $F(y)$ в точке $y_0$. *(В общем случае переменных пределов разность $F(y) - F(y_0)$ разбивается на интеграл по $[\varphi(y_0), \psi(y_0)]$ и два интеграла по малым отрезкам между $\varphi(y), \varphi(y_0)$ и $\psi(y), \psi(y_0)$, где $|f| \le M$.)*
 
 </details>
 
 :::note[Теорема (правило Лейбница дифференцирования по параметру)]
-Пусть $f, \frac{\partial f}{\partial y} \in C(\Pi)$. Тогда $F(y) = \int_a^b f(x, y)\,dx$ дифференцируема на $(c, d)$, причём
+Пусть $f, \frac{\partial f}{\partial y} \in C(\Pi)$. Тогда $F(y) = \int_a^b f(x, y)\,dx$ дифференцируема на $[c, d]$ (на концах — односторонние производные), причём
 
 $$
 F'(y) = \int_{a}^{b} \frac{\partial f}{\partial y}(x, y)\,dx.
 $$
 
-**Обобщённое правило Лейбница** (при $\varphi, \psi \in C^1(c, d)$):
+**Обобщённое правило Лейбница** (при $\varphi, \psi \in C^1[c, d]$ и $a \le \varphi(y), \psi(y) \le b$):
 
 $$
 F'(y) = \int_{\varphi(y)}^{\psi(y)} \frac{\partial f}{\partial y}(x, y)\,dx + f\big(\psi(y), y\big)\psi'(y) - f\big(\varphi(y), y\big)\varphi'(y).
 $$
 :::
 
+**Идея.** Разностное отношение $\frac{f(x, y) - f(x, y_0)}{y - y_0}$ по теореме Лагранжа равно $\frac{\partial f}{\partial y}(x, \xi)$, а в силу равномерной непрерывности $\frac{\partial f}{\partial y}$ на компакте $\Pi$ оно равномерно близко к $\frac{\partial f}{\partial y}(x, y_0)$.
+
 <details>
 <summary>Доказательство (для постоянных пределов)</summary>
 
-По формуле Лагранжа для разности $f(x, y) - f(x, y_0) = \frac{\partial f}{\partial y}(x, \xi)(y - y_0)$, где $\xi$ лежит между $y_0$ и $y$. Тогда
+Зафиксируем $y_0 \in [c, d]$ и зададим $\varepsilon > 0$.
+
+**Шаг 1 (применение формулы Лагранжа).** Для каждого $x \in [a, b]$ и $y \ne y_0$ к функции $t \mapsto f(x, t)$ применима теорема Лагранжа о конечных приращениях:
 
 $$
-\left|\frac{F(y) - F(y_0)}{y - y_0} - \int_{a}^{b} \frac{\partial f}{\partial y}(x, y_0)\,dx\right| \le \int_{a}^{b} \left|\frac{\partial f}{\partial y}(x, \xi) - \frac{\partial f}{\partial y}(x, y_0)\right| dx.
+\frac{f(x, y) - f(x, y_0)}{y - y_0} = \frac{\partial f}{\partial y}(x, \xi),
 $$
 
-В силу равномерной непрерывности $\frac{\partial f}{\partial y}$ на $\Pi$ при достаточно малом $|y - y_0| < \delta$ (тогда и $|\xi - y_0| < \delta$) подынтегральное выражение меньше $\frac{\varepsilon}{b - a}$, и вся оценка меньше $\varepsilon$.
+где промежуточная точка $\xi = \xi(x, y)$ лежит строго между $y_0$ и $y$.
+
+**Шаг 2 (равномерная оценка через равномерную непрерывность $\frac{\partial f}{\partial y}$).** Так как $\frac{\partial f}{\partial y} \in C(\Pi)$, по теореме Кантора существует $\delta > 0$, что для всех точек $(x, \xi), (x, y_0) \in \Pi$ при $|\xi - y_0| < \delta$ выполнено $\left|\frac{\partial f}{\partial y}(x, \xi) - \frac{\partial f}{\partial y}(x, y_0)\right| < \frac{\varepsilon}{b - a}$.
+
+При $0 < |y - y_0| < \delta$ тем более $|\xi - y_0| < |y - y_0| < \delta$, поэтому
+
+$$
+\left|\frac{F(y) - F(y_0)}{y - y_0} - \int_{a}^{b} \frac{\partial f}{\partial y}(x, y_0)\,dx\right| \le \int_{a}^{b} \left|\frac{\partial f}{\partial y}(x, \xi) - \frac{\partial f}{\partial y}(x, y_0)\right| dx < \frac{\varepsilon}{b - a}(b - a) = \varepsilon.
+$$
+
+Значит, $F'(y_0) = \int_a^b \frac{\partial f}{\partial y}(x, y_0)\,dx$.
 
 </details>
 
@@ -72,88 +104,184 @@ $$
 $$
 :::
 
-:::tip[Пример]
-Вычислим $\int_0^1 \frac{x^b - x^a}{\ln x}\,dx$ ($0 < a < b$), представив подынтегральную функцию как $\int_a^b x^y\,dy$:
+*(Это частный случай теоремы о сведении двойного интеграла по прямоугольнику $\Pi$ к повторным из лекции 8.)*
+
+:::tip[Пример: вычисление интеграла без первообразной]
+Вычислим $\int_0^1 \frac{x^b - x^a}{\ln x}\,dx$ ($0 < a < b$). Заметим, что при $x \in (0, 1)$ выполнено $\frac{x^b - x^a}{\ln x} = \int_a^b x^y\,dy$ (подинтегральная функция доопределяется по непрерывности в $x = 0$ нулём и в $x = 1$ величиной $b - a$). Меняем порядок интегрирования:
 
 $$
-\int_{0}^{1} \left(\int_{a}^{b} x^y\,dy\right) dx = \int_{a}^{b} \left(\int_{0}^{1} x^y\,dx\right) dy = \int_{a}^{b} \frac{dy}{y + 1} = \ln\left|\frac{b + 1}{a + 1}\right|.
+\int_{0}^{1} \left(\int_{a}^{b} x^y\,dy\right) dx = \int_{a}^{b} \left(\int_{0}^{1} x^y\,dx\right) dy = \int_{a}^{b} \frac{dy}{y + 1} = \ln\frac{b + 1}{a + 1}.
 $$
 :::
 
+---
+
 ## 2. Несобственные интегралы I и II рода, зависящие от параметра
 
-### Равномерная сходимость интеграла I рода
+Когда верхний предел интегрирования бесконечен (I род) или подынтегральная функция имеет особенность в граничной точке (II род), компактность прямоугольника утрачивается, и одного условия непрерывности $f$ уже недостаточно для перестановки пределов. Роль «равномерности по $x$» берёт на себя **равномерная сходимость** несобственного интеграла по параметру $y$.
 
-Для $I(y) = \int_a^{+\infty} f(x, y)\,dx$ ($y \in E$):
+### Равномерная сходимость интегралов I и II рода
 
-- **Определение:** интеграл сходится **равномерно** на $E$, если $\forall \varepsilon > 0\ \exists M = M(\varepsilon)$ такое, что $\forall A > M$ и $\forall y \in E$ выполнено $\left|\int_A^{+\infty} f(x, y)\,dx\right| < \varepsilon$.
-- **Критерий через супремум:** равномерная сходимость на $E \iff \lim_{A \to +\infty} \sup_{y \in E} \left|\int_A^{+\infty} f(x, y)\,dx\right| = 0$.
-- **Признак Вейерштрасса:** если $|f(x, y)| \le g(x)$ для всех $x \ge a_1 \ge a$ и $y \in E$, и $\int_a^{+\infty} g(x)\,dx$ сходится, то $I(y)$ сходится равномерно на $E$.
+Пусть для всех $y \in E$ сходится несобственный интеграл I рода $I(y) = \int_a^{+\infty} f(x, y)\,dx$.
 
-Аналогично для **интеграла II рода** $I(y) = \int_a^b f(x, y)\,dx$ с особенностью в точке $a$:
+:::note[Определение и критерий равномерной сходимости]
+- Интеграл $I(y) = \int_a^{+\infty} f(x, y)\,dx$ сходится **равномерно** на множестве $E$, если
 
 $$
-\text{равномерная сходимость на } E \iff \lim_{\lambda \to a+0} \sup_{y \in E} \left|\int_{a}^{\lambda} f(x, y)\,dx\right| = 0.
+\forall \varepsilon > 0\ \exists M = M(\varepsilon)\ \forall A > M\ \forall y \in E : \quad \left|\int_{A}^{+\infty} f(x, y)\,dx\right| < \varepsilon.
 $$
+
+- **Критерий через супремум:**
+
+$$
+I(y) \text{ сходится равномерно на } E \iff \lim_{A \to +\infty} \sup_{y \in E} \left|\int_{A}^{+\infty} f(x, y)\,dx\right| = 0.
+$$
+
+Аналогично для **интеграла II рода** $I(y) = \int_a^b f(x, y)\,dx$ с единственной особенностью в точке $x = a$:
+
+$$
+I(y) \text{ сходится равномерно на } E \iff \lim_{\lambda \to a+0} \sup_{y \in E} \left|\int_{a}^{\lambda} f(x, y)\,dx\right| = 0.
+$$
+:::
+
+Самый частый инструмент для доказательства равномерной сходимости — мажорантный признак Вейерштрасса (непрерывный аналог признака из лекции 4).
+
+:::note[Теорема (признак Вейерштрасса для несобственных интегралов)]
+Если $|f(x, y)| \le g(x)$ для всех $x \ge a_1 \ge a$ и всех $y \in E$, причём интеграл $\int_{a_1}^{+\infty} g(x)\,dx$ сходится, то $I(y) = \int_a^{+\infty} f(x, y)\,dx$ сходится абсолютно и **равномерно** на $E$.
+
+*(Для интеграла II рода с особенностью в $a$: оценка $|f(x, y)| \le g(x)$ на $(a, a + \delta]$ и сходимость $\int_a^{a+\delta} g(x)\,dx$.)*
+:::
 
 ### Свойства равномерно сходящихся несобственных интегралов
 
-Пусть $f(x, y) \in C(D)$ и $I(y) = \int_a^{+\infty} f(x, y)\,dx$ сходится равномерно на $[c, d]$:
+Пусть $f \in C([a, +\infty) \times [c, d])$ и $I(y) = \int_a^{+\infty} f(x, y)\,dx$ сходится **равномерно** на $[c, d]$:
 
 1. **Непрерывность:** $I(y) \in C[c, d]$.
 2. **Интегрирование по параметру:** $\int_c^d I(y)\,dy = \int_a^{+\infty} \left(\int_c^d f(x, y)\,dy\right) dx$.
-3. **Правило Лейбница:** если $f, \frac{\partial f}{\partial y} \in C(D)$, интеграл $\int_a^{+\infty} f(x, y)\,dx$ сходится на $[c, d]$, а $\int_a^{+\infty} \frac{\partial f}{\partial y}(x, y)\,dx$ сходится **равномерно** на $[c, d]$, то
+3. **Правило Лейбница:** если $f, \frac{\partial f}{\partial y} \in C([a, +\infty) \times [c, d])$, интеграл $\int_a^{+\infty} f(x, y)\,dx$ сходится на $[c, d]$, а интеграл от производной $\int_a^{+\infty} \frac{\partial f}{\partial y}(x, y)\,dx$ сходится **равномерно** на $[c, d]$, то $I \in C^1[c, d]$ и
 
 $$
 I'(y) = \int_{a}^{+\infty} \frac{\partial f}{\partial y}(x, y)\,dx.
 $$
 
+:::caution[Что ломается без равномерной сходимости?]
+Рассмотрим $I(\alpha) = \int_0^{+\infty} \frac{\alpha}{1 + \alpha^2 x^2}\,dx$. При $\alpha = 0$ имеем $I(0) = 0$. При $\alpha > 0$ замена $z = \alpha x$ даёт $I(\alpha) = \int_0^{+\infty} \frac{dz}{1 + z^2} = \frac{\pi}{2}$. Таким образом, $I(\alpha)$ **разрывна в точке $\alpha = 0$**, хотя подынтегральная функция бесконечно гладкая! Причина именно в том, что на $[0, 1]$ сходимость неравномерная (как мы увидим в задаче 1).
+:::
+
+---
+
 ## 3. Классические особые интегралы
 
 ### Формула Фруллани
 
-Если $f \in C[0, +\infty)$ и $\int_A^{+\infty} \frac{f(x)}{x}\,dx$ сходится для всякого $A > 0$, то для $a, b > 0$:
+Если $f \in C[0, +\infty)$ и интеграл $\int_A^{+\infty} \frac{f(x)}{x}\,dx$ сходится для любого $A > 0$ (или существует конечный предел $f(+\infty) = \lim_{x\to+\infty} f(x)$), то для любых $a, b > 0$:
 
 $$
-\int_{0}^{+\infty} \frac{f(ax) - f(bx)}{x}\,dx = f(0) \ln\frac{b}{a}.
+\int_{0}^{+\infty} \frac{f(ax) - f(bx)}{x}\,dx = f(0) \ln\frac{b}{a} \qquad \left(\text{или } \big(f(0) - f(+\infty)\big)\ln\frac{b}{a}\text{ при наличии } f(+\infty)\right).
 $$
 
-В частности, для $f(x) = e^{-x}$: $\int_0^{+\infty} \frac{e^{-ax} - e^{-bx}}{x}\,dx = \ln\frac{b}{a}$.
+<details>
+<summary>Доказательство (в случае сходимости интеграла на бесконечности)</summary>
+
+Запишем интеграл по отрезку $[\varepsilon, M]$ ($0 < \varepsilon < M$) и разобьём его на два интеграла, сделав замены $t = ax$ и $t = bx$:
+
+$$
+\int_{\varepsilon}^{M} \frac{f(ax) - f(bx)}{x}\,dx = \int_{a\varepsilon}^{aM} \frac{f(t)}{t}\,dt - \int_{b\varepsilon}^{bM} \frac{f(t)}{t}\,dt = \int_{a\varepsilon}^{b\varepsilon} \frac{f(t)}{t}\,dt - \int_{aM}^{bM} \frac{f(t)}{t}\,dt.
+$$
+
+- По первой теореме о среднем (считая для определённости $a < b$; случай $a > b$ аналогичен): $\int_{a\varepsilon}^{b\varepsilon} \frac{f(t)}{t}\,dt = f(\xi_\varepsilon) \int_{a\varepsilon}^{b\varepsilon} \frac{dt}{t} = f(\xi_\varepsilon)\ln\frac{b}{a} \xrightarrow{\varepsilon \to +0} f(0)\ln\frac{b}{a}$ в силу непрерывности $f$ в нуле.
+- Второе слагаемое равно $\int_{aM}^{+\infty} \frac{f(t)}{t}\,dt - \int_{bM}^{+\infty} \frac{f(t)}{t}\,dt \xrightarrow{M \to +\infty} 0 - 0 = 0$, так как несобственный интеграл сходится.
+
+Переходя к пределам $\varepsilon \to +0$ и $M \to +\infty$, получаем формулу Фруллани.
+
+</details>
+
+В частности, для $f(x) = e^{-x}$ ($f(0) = 1$): $\int_0^{+\infty} \frac{e^{-ax} - e^{-bx}}{x}\,dx = \ln\frac{b}{a}$ ($a, b > 0$).
 
 ### Интеграл Эйлера–Пуассона
 
 $$
-\int_{0}^{+\infty} e^{-x^2}\,dx = \frac{\sqrt{\pi}}{2}, \qquad \int_{0}^{+\infty} e^{-ax^2}\,dx = \frac{1}{2}\sqrt{\frac{\pi}{a}} \quad (a > 0).
+I_0 = \int_{0}^{+\infty} e^{-x^2}\,dx = \frac{\sqrt{\pi}}{2}, \qquad \int_{0}^{+\infty} e^{-ax^2}\,dx = \frac{1}{2}\sqrt{\frac{\pi}{a}} \quad (a > 0).
 $$
+
+<details>
+<summary>Вывод через двойной интеграл в полярных координатах</summary>
+
+Возведём $I_0 = \int_0^{+\infty} e^{-x^2}\,dx > 0$ в квадрат, переименовав переменную во втором множителе в $y$:
+
+$$
+I_0^2 = \left(\int_{0}^{+\infty} e^{-x^2}\,dx\right)\left(\int_{0}^{+\infty} e^{-y^2}\,dy\right) = \iint_{x \ge 0,\ y \ge 0} e^{-(x^2 + y^2)}\,dx\,dy.
+$$
+
+*(Аккуратно этот переход обосновывается зажатием квадрата $[0, R]^2$ между четвертями кругов радиусов $R$ и $R\sqrt{2}$.)* В полярных координатах по первому квадранту ($0 \le \varphi \le \frac{\pi}{2}$, $0 \le r < +\infty$):
+
+$$
+I_0^2 = \int_{0}^{\pi/2} d\varphi \int_{0}^{+\infty} e^{-r^2} r\,dr = \frac{\pi}{2} \left[-\frac{1}{2} e^{-r^2}\right]_{0}^{+\infty} = \frac{\pi}{4} \implies I_0 = \frac{\sqrt{\pi}}{2}.
+$$
+
+Замена $t = x\sqrt{a}$ сразу даёт $\int_0^{+\infty} e^{-ax^2}\,dx = \frac{1}{\sqrt{a}} I_0 = \frac{1}{2}\sqrt{\frac{\pi}{a}}$.
+
+</details>
 
 ### Интеграл Дирихле
 
 $$
-\int_{0}^{+\infty} \frac{\sin(ax)}{x}\,dx = \frac{\pi}{2}\operatorname{sgn}(a).
+\int_{0}^{+\infty} \frac{\sin(ax)}{x}\,dx = \frac{\pi}{2}\operatorname{sgn}(a) \qquad (a \in \mathbb{R}).
 $$
+
+<details>
+<summary>Вывод через введение затухающего параметра</summary>
+
+Достаточно рассмотреть $a = 1$ (при $a > 0$ замена $t = ax$ сводит интеграл к $a = 1$, а при $a < 0$ выносится знак минус). Введём параметр $\beta \ge 0$:
+
+$$
+I(\beta) = \int_{0}^{+\infty} e^{-\beta x} \frac{\sin x}{x}\,dx.
+$$
+
+На любом $[\beta_0, +\infty)$ с $\beta_0 > 0$ интеграл от производной $\int_0^{+\infty} (-e^{-\beta x}\sin x)\,dx$ сходится равномерно по признаку Вейерштрасса ($|e^{-\beta x}\sin x| \le e^{-\beta_0 x}$). Дифференцируем по $\beta > 0$:
+
+$$
+I'(\beta) = -\int_{0}^{+\infty} e^{-\beta x} \sin x\,dx = -\frac{1}{1 + \beta^2} \implies I(\beta) = C - \operatorname{arctg}\beta.
+$$
+
+Поскольку $|I(\beta)| \le \int_0^{+\infty} e^{-\beta x}\,dx = \frac{1}{\beta} \xrightarrow{\beta \to +\infty} 0$ (используем $|\sin x / x| \le 1$), имеем $C - \frac{\pi}{2} = 0 \implies C = \frac{\pi}{2}$. Можно показать (по признаку Дирихле), что интеграл сходится равномерно на $[0, +\infty)$, значит $I(\beta)$ непрерывна при $\beta = 0$, и
+
+$$
+\int_{0}^{+\infty} \frac{\sin x}{x}\,dx = I(0) = \lim_{\beta \to +0} \left(\frac{\pi}{2} - \operatorname{arctg}\beta\right) = \frac{\pi}{2}.
+$$
+
+</details>
+
+---
 
 ## 4. Эйлеровы интегралы: гамма- и бета-функции
 
+Две специальные функции, введённые Эйлером, обобщают факториал на действительные числа и позволяют сводить целый класс интегралов к табличным значениям.
+
 ### Гамма-функция $\Gamma(a)$
+
+:::note[Определение (гамма-функция Эйлера)]
+**Гамма-функцией** называется несобственный интеграл, зависящий от параметра $a > 0$:
 
 $$
 \Gamma(a) = \int_{0}^{+\infty} x^{a-1} e^{-x}\,dx, \qquad a > 0.
 $$
+:::
 
-**Основные свойства:**
+**Основные свойства $\Gamma(a)$:**
 
-1. **Сходимость:** сходится при $a > 0$; сходится **равномерно** на любом отрезке $[m, M]$ ($0 < m < M$).
-2. **Гладкость:** $\Gamma \in C^{\infty}(0, +\infty)$, причём $\Gamma^{(n)}(a) = \int_0^{+\infty} x^{a-1} \ln^n x \, e^{-x}\,dx$. В частности, $\Gamma''(a) > 0$, поэтому $\Gamma$ строго выпукла на $(0, +\infty)$.
-3. **Формула понижения:** интегрированием по частям получаем
-
-$$
-\Gamma(a + 1) = a\,\Gamma(a) \quad (a > 0), \qquad \Gamma(n + 1) = n! \quad (n \in \mathbb{N}_0).
-$$
-
-4. **Частные значения:**
+1. **Сходимость:** интеграл сходится при $a > 0$ (в нуле $x^{a-1}$ интегрируема при $a > 0$, на бесконечности $e^{-x}$ подавляет любую степень $x^{a-1}$) и расходится при $a \le 0$. На любом отрезке $[m, M]$ ($0 < m < M$) сходимость **равномерная** (мажоранта $x^{m-1}$ на $(0, 1]$ и $x^{M-1}e^{-x}$ на $[1, +\infty)$).
+2. **Гладкость:** $\Gamma \in C^{\infty}(0, +\infty)$, причём $\Gamma^{(n)}(a) = \int_0^{+\infty} x^{a-1} \ln^n x \, e^{-x}\,dx$. В частности, $\Gamma''(a) > 0$, поэтому $\Gamma(a)$ строго выпукла вниз на $(0, +\infty)$.
+3. **Формула понижения и связь с факториалом:** интегрированием по частям ($u = x^a$, $dv = e^{-x}\,dx$) получаем
 
 $$
-\Gamma(1) = 1, \qquad \Gamma\!\left(\frac{1}{2}\right) = \sqrt{\pi}, \qquad \Gamma\!\left(n + \frac{1}{2}\right) = \frac{(2n - 1)!!}{2^n}\sqrt{\pi}.
+\Gamma(a + 1) = \left[-x^a e^{-x}\right]_{0}^{+\infty} + a\int_{0}^{+\infty} x^{a-1} e^{-x}\,dx = a\,\Gamma(a) \quad (a > 0), \qquad \Gamma(n + 1) = n! \quad (n \in \mathbb{N}_0).
+$$
+
+4. **Частные значения:** $\Gamma(1) = \int_0^{+\infty} e^{-x}\,dx = 1$, а замена $x = t^2$ в $\Gamma\!\left(\frac{1}{2}\right)$ сводит её к интегралу Эйлера–Пуассона:
+
+$$
+\Gamma\!\left(\frac{1}{2}\right) = \int_{0}^{+\infty} x^{-1/2} e^{-x}\,dx = 2 \int_{0}^{+\infty} e^{-t^2}\,dt = \sqrt{\pi}, \qquad \Gamma\!\left(n + \frac{1}{2}\right) = \frac{(2n - 1)!!}{2^n}\sqrt{\pi}.
 $$
 
 5. **Асимптотика при $a \to +0$:** $\Gamma(a) = \frac{\Gamma(a+1)}{a} \sim \frac{1}{a}$.
@@ -165,22 +293,189 @@ $$
 
 ### Бета-функция $B(a, b)$
 
+:::note[Определение (бета-функция Эйлера)]
+**Бета-функцией** (эйлеровым интегралом первого рода) называется интеграл, зависящий от двух параметров $a > 0$, $b > 0$:
+
 $$
 B(a, b) = \int_{0}^{1} x^{a-1} (1 - x)^{b-1}\,dx, \qquad a > 0,\ b > 0.
 $$
+:::
 
-**Основные свойства:**
+**Основные свойства $B(a, b)$:**
 
-1. **Сходимость:** сходится при $a > 0, b > 0$; равномерно сходится при $a \ge \alpha > 0$, $b \ge \beta > 0$.
-2. **Симметричность:** $B(a, b) = B(b, a)$ (замена $t = 1 - x$).
-3. **Представление на полуоси** (замена $x = \frac{t}{t+1}$):
+1. **Сходимость:** сходится при $a > 0, b > 0$ (особенности возможны при $x = 0$ и $x = 1$); равномерно сходится на любом множестве $a \ge \alpha > 0$, $b \ge \beta > 0$.
+2. **Симметричность:** $B(a, b) = B(b, a)$ (следует из замены $t = 1 - x$).
+3. **Представление на полуоси** (подстановка $x = \frac{t}{t+1}$, $dx = \frac{dt}{(t+1)^2}$):
 
 $$
 B(a, b) = \int_{0}^{+\infty} \frac{t^{a-1}}{(t + 1)^{a+b}}\,dt.
 $$
 
-4. **Связь с гамма-функцией:**
+4. **Тригонометрическое представление** (подстановка $x = \sin^2\varphi$, $dx = 2\sin\varphi\cos\varphi\,d\varphi$):
+
+$$
+B(a, b) = 2 \int_{0}^{\pi/2} \sin^{2a-1}\varphi \cos^{2b-1}\varphi\,d\varphi.
+$$
+
+5. **Связь с гамма-функцией:**
 
 $$
 B(a, b) = \frac{\Gamma(a)\,\Gamma(b)}{\Gamma(a + b)}.
 $$
+
+---
+
+## Задачи на отработку
+
+### Задача 1 (равномерная сходимость: интеграл с растяжением)
+
+Исследовать несобственный интеграл $I(\alpha) = \int_{0}^{+\infty} \frac{\alpha}{1 + \alpha^2 x^2}\,dx$ на равномерную сходимость при $\alpha \in (0, 1)$ и при $\alpha \in [1, +\infty)$.
+
+<details>
+<summary>Решение</summary>
+
+Исследуем хвост интеграла заменой $z = \alpha x$ ($dz = \alpha\,dx$, при $\alpha > 0$):
+
+$$
+R(A, \alpha) = \int_{A}^{+\infty} \frac{\alpha\,dx}{1 + \alpha^2 x^2} = \int_{\alpha A}^{+\infty} \frac{dz}{1 + z^2} = \frac{\pi}{2} - \operatorname{arctg}(\alpha A).
+$$
+
+- **На множестве $\alpha \in (0, 1)$:** при любом фиксированном $A > 0$ величина $\alpha A$ стремится к $0$ при $\alpha \to +0$, поэтому
+
+$$
+\sup_{\alpha \in (0, 1)} \left(\frac{\pi}{2} - \operatorname{arctg}(\alpha A)\right) = \frac{\pi}{2} \not\xrightarrow{A \to +\infty} 0.
+$$
+
+Следовательно, сходимость на $(0, 1)$ **неравномерная**.
+
+- **На множестве $\alpha \in [1, +\infty)$:** поскольку $\operatorname{arctg}$ монотонно возрастает, максимум хвоста достигается при наименьшем $\alpha = 1$:
+
+$$
+\sup_{\alpha \ge 1} \left(\frac{\pi}{2} - \operatorname{arctg}(\alpha A)\right) = \frac{\pi}{2} - \operatorname{arctg}(A) \xrightarrow{A \to +\infty} 0.
+$$
+
+Следовательно, сходимость на $[1, +\infty)$ **равномерная**.
+
+</details>
+
+### Задача 2 (равномерная сходимость: признак Вейерштрасса и контрпример)
+
+Исследовать интеграл $I(\alpha) = \int_{0}^{+\infty} e^{-\alpha x} \sin x\,dx$ на равномерную сходимость на промежутках $[1, +\infty)$ и $(0, 1)$.
+
+<details>
+<summary>Решение</summary>
+
+1. **На $[1, +\infty)$:** для всех $\alpha \ge 1$ и $x \ge 0$ справедлива оценка
+
+$$
+|e^{-\alpha x} \sin x| \le e^{-x}.
+$$
+
+Поскольку несобственный интеграл $\int_0^{+\infty} e^{-x}\,dx = 1$ сходится, по **признаку Вейерштрасса** интеграл $I(\alpha)$ сходится **равномерно** на $[1, +\infty)$ (более того, тем же способом он сходится равномерно на любом луче $[\alpha_0, +\infty)$ с $\alpha_0 > 0$).
+
+2. **На $(0, 1)$:** вычислим хвост интеграла напрямую, проинтегрировав по частям дважды:
+
+$$
+\int_{A}^{+\infty} e^{-\alpha x} \sin x\,dx = \left[ -\frac{e^{-\alpha x}(\alpha \sin x + \cos x)}{1 + \alpha^2} \right]_{A}^{+\infty} = e^{-\alpha A} \frac{\alpha \sin A + \cos A}{1 + \alpha^2}.
+$$
+
+Для любого $A > 0$ выберем последовательность $A_k = 2\pi k \to +\infty$ и параметр $\alpha_k = \frac{1}{2\pi k} \in (0, 1)$. Тогда $\sin A_k = 0$, $\cos A_k = 1$, $\alpha_k A_k = 1$, и
+
+$$
+\sup_{\alpha \in (0, 1)} \left|\int_{A_k}^{+\infty} e^{-\alpha x}\sin x\,dx\right| \ge \frac{e^{-1}}{1 + \alpha_k^2} \xrightarrow{k \to \infty} e^{-1} \ne 0.
+$$
+
+По критерию через супремум сходимость на $(0, 1)$ **неравномерная**.
+
+</details>
+
+### Задача 3 (вычисление интеграла через интеграл Дирихле)
+
+Вычислить несобственные интегралы:
+1. $J_1 = \int_{0}^{+\infty} \left(\frac{\sin x}{x}\right)^2 dx$;
+2. $J_2 = \int_{0}^{+\infty} \left(\frac{\sin(\alpha x)}{x}\right)^3 dx$ ($\alpha > 0$).
+
+<details>
+<summary>Решение</summary>
+
+1. **Для $J_1$:** воспользуемся тождеством $\sin^2 x = \frac{1 - \cos(2x)}{2} = \frac{x}{2} \int_0^2 \sin(\alpha x)\,d\alpha$. Подставляем в интеграл и меняем порядок интегрирования (законность перестановки обеспечивается равномерной сходимостью на любом отрезке $[\delta, 2]$ и непрерывным пределом у $\alpha = 0$):
+
+$$
+\int_{0}^{+\infty} \left(\frac{\sin x}{x}\right)^2 dx = \frac{1}{2} \int_{0}^{+\infty} \frac{dx}{x} \int_{0}^{2} \sin(\alpha x)\,d\alpha = \frac{1}{2} \int_{0}^{2} d\alpha \int_{0}^{+\infty} \frac{\sin(\alpha x)}{x}\,dx = \frac{1}{2} \int_{0}^{2} \frac{\pi}{2}\,d\alpha = \frac{\pi}{2}.
+$$
+
+*(Тот же ответ даёт однократное интегрирование по частям: $u = \sin^2 x$, $dv = x^{-2}dx$ сводит $J_1$ к $\int_0^\infty \frac{\sin 2x}{x}\,dx = \frac{\pi}{2}$.)*
+
+2. **Для $J_2$:** обозначим $I(\alpha) = \int_0^{+\infty} \frac{\sin^3(\alpha x)}{x^3}\,dx$. Используя формулу тройного угла $\sin^3 t = \frac{3\sin t - \sin(3t)}{4}$, дважды дифференцируем по параметру $\alpha > 0$:
+
+$$
+I'(\alpha) = \frac{3}{4} \int_{0}^{+\infty} \frac{\cos(\alpha x) - \cos(3\alpha x)}{x^2}\,dx,
+$$
+
+$$
+I''(\alpha) = \frac{3}{4} \int_{0}^{+\infty} \frac{3\sin(3\alpha x) - \sin(\alpha x)}{x}\,dx = \frac{3}{4}\left(3 \cdot \frac{\pi}{2} - \frac{\pi}{2}\right) = \frac{3\pi}{4}.
+$$
+
+Дважды интегрируя по $\alpha$, получаем $I(\alpha) = \frac{3\pi}{8}\alpha^2 + C_1 \alpha + C_2$. При $\alpha \to +0$ имеем $|I(\alpha)| \le \alpha^3 \int_0^1 dx + \int_1^\infty \frac{dx}{x^3} \dots$ (точнее, заменой $t = \alpha x$ сразу видно $I(\alpha) = \alpha^2 I(1)$, откуда $I(0) = 0$ и $I'(0) = 0$). Следовательно, $C_1 = C_2 = 0$ и
+
+$$
+I(\alpha) = \frac{3\pi \alpha^2}{8}.
+$$
+
+</details>
+
+### Задача 4 (вычисление интегралов через интеграл Эйлера–Пуассона)
+
+Вычислить $\int_{0}^{+\infty} \frac{e^{-x^2} - 1}{x^2}\,dx$ и $\int_{0}^{+\infty} x^2 e^{-x^2}\,dx$.
+
+<details>
+<summary>Решение</summary>
+
+1. Для первого интеграла запишем тождество $\frac{1 - e^{-x^2}}{x^2} = \int_0^1 e^{-y x^2}\,dy$. Меняем порядок интегрирования и применяем формулу Эйлера–Пуассона $\int_0^{+\infty} e^{-y x^2}\,dx = \frac{1}{2}\sqrt{\frac{\pi}{y}}$:
+
+$$
+\int_{0}^{+\infty} \frac{e^{-x^2} - 1}{x^2}\,dx = -\int_{0}^{+\infty} dx \int_{0}^{1} e^{-y x^2}\,dy = -\int_{0}^{1} dy \int_{0}^{+\infty} e^{-y x^2}\,dx = -\int_{0}^{1} \frac{1}{2}\sqrt{\frac{\pi}{y}}\,dy = -\sqrt{\pi y}\Big|_{0}^{1} = -\sqrt{\pi}.
+$$
+
+2. Для второго интеграла проинтегрируем по частям ($u = x$, $dv = x e^{-x^2}\,dx$, откуда $du = dx$, $v = -\frac{1}{2}e^{-x^2}$):
+
+$$
+\int_{0}^{+\infty} x^2 e^{-x^2}\,dx = \left[-\frac{x e^{-x^2}}{2}\right]_{0}^{+\infty} + \frac{1}{2}\int_{0}^{+\infty} e^{-x^2}\,dx = 0 + \frac{1}{2} \cdot \frac{\sqrt{\pi}}{2} = \frac{\sqrt{\pi}}{4}.
+$$
+
+</details>
+
+### Задача 5 (вычисление через гамма- и бета-функции)
+
+Вычислить интегралы:
+1. $K_1 = \int_{0}^{1} \frac{dx}{\sqrt{1 - x^{1/5}}}$;
+2. $K_2 = \int_{0}^{+\infty} \frac{dx}{1 + x^3}$.
+
+<details>
+<summary>Решение</summary>
+
+1. Сделаем замену $t = x^{1/5}$, тогда $x = t^5$, $dx = 5t^4\,dt$, пределы интегрирования остаются $[0, 1]$:
+
+$$
+K_1 = \int_{0}^{1} 5 t^4 (1 - t)^{-1/2}\,dt = 5\,B\!\left(5,\ \frac{1}{2}\right) = 5 \cdot \frac{\Gamma(5)\,\Gamma\!\left(\frac{1}{2}\right)}{\Gamma\!\left(\frac{11}{2}\right)}.
+$$
+
+Используя $\Gamma(5) = 4! = 24$ и формулу понижения $\Gamma\!\left(\frac{11}{2}\right) = \frac{9}{2}\cdot\frac{7}{2}\cdot\frac{5}{2}\cdot\frac{3}{2}\cdot\frac{1}{2}\Gamma\!\left(\frac{1}{2}\right) = \frac{945}{32}\Gamma\!\left(\frac{1}{2}\right)$:
+
+$$
+K_1 = 5 \cdot \frac{24 \cdot 32}{945} = \frac{120 \cdot 32}{945} = \frac{8 \cdot 32}{63} = \frac{256}{63}.
+$$
+
+2. Сделаем замену $t = x^3$, тогда $x = t^{1/3}$, $dx = \frac{1}{3} t^{-2/3}\,dt$:
+
+$$
+K_2 = \frac{1}{3} \int_{0}^{+\infty} \frac{t^{\frac{1}{3} - 1}}{(1 + t)^{\frac{1}{3} + \frac{2}{3}}}\,dt = \frac{1}{3}\,B\!\left(\frac{1}{3},\ \frac{2}{3}\right) = \frac{1}{3} \frac{\Gamma\!\left(\frac{1}{3}\right)\Gamma\!\left(\frac{2}{3}\right)}{\Gamma(1)}.
+$$
+
+По формуле дополнения Эйлера $\Gamma\!\left(\frac{1}{3}\right)\Gamma\!\left(\frac{2}{3}\right) = \frac{\pi}{\sin(\pi/3)} = \frac{2\pi}{\sqrt{3}}$ и $\Gamma(1) = 1$:
+
+$$
+K_2 = \frac{2\pi}{3\sqrt{3}}.
+$$
+
+</details>

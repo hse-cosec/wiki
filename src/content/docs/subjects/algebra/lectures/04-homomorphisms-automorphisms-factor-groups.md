@@ -628,9 +628,22 @@ $$
 $$
 :::
 
-:::caution[Требует проверки]
-В лекциях курса (раздел I.9) формулируется утверждение $\operatorname{Inn}(G) \trianglelefteq \operatorname{Aut}(G)$ и начинается проверка критерия подгруппы для $\varphi_{h_1} \cdot \varphi_{h_2}^{-1}$ ($h_1, h_2 \in G$), однако из-за окончания времени лекции полное доказательство переносится на следующую лекцию (в наборе видеозаписей I.1–I.12 продолжение отсутствует).
-:::
+<details>
+<summary>Доказательство</summary>
+
+**Шаг 1 ($\operatorname{Inn}(G) \le \operatorname{Aut}(G)$).** Множество $\operatorname{Inn}(G)$ непусто, так как $\varphi_e = \mathrm{id}_G \in \operatorname{Inn}(G)$. При выбранном соглашении о композиции слева направо $(\varphi_a \cdot \varphi_b)(g) = \varphi_b(\varphi_a(g)) = b^{-1}(a^{-1}ga)b = (ab)^{-1}g(ab) = \varphi_{ab}(g)$, откуда $\varphi_b^{-1} = \varphi_{b^{-1}}$ и
+$$
+\varphi_{h_1} \cdot \varphi_{h_2}^{-1} = \varphi_{h_1 h_2^{-1}} \in \operatorname{Inn}(G).
+$$
+По критерию подгруппы $\operatorname{Inn}(G) \le \operatorname{Aut}(G)$.
+
+**Шаг 2 (нормальность в $\operatorname{Aut}(G)$).** Пусть $\alpha \in \operatorname{Aut}(G)$ и $\varphi_h \in \operatorname{Inn}(G)$. Проверим действие сопряжённого автоморфизма $\alpha^{-1} \cdot \varphi_h \cdot \alpha$ на произвольном элементе $g \in G$:
+$$
+(\alpha^{-1} \cdot \varphi_h \cdot \alpha)(g) = \alpha\bigl(\varphi_h(\alpha^{-1}(g))\bigr) = \alpha\bigl(h^{-1}\alpha^{-1}(g)h\bigr) = \alpha(h)^{-1} \, g \, \alpha(h) = \varphi_{\alpha(h)}(g).
+$$
+Таким образом, $\alpha^{-1} \cdot \varphi_h \cdot \alpha = \varphi_{\alpha(h)} \in \operatorname{Inn}(G)$, что и означает $\operatorname{Inn}(G) \trianglelefteq \operatorname{Aut}(G)$.
+
+</details>
 
 ---
 
@@ -996,7 +1009,7 @@ $$
 <details>
 <summary>Доказательство теоремы о размере класса сопряжённости и уравнении классов</summary>
 
-**Шаг 1 ($N(S)$ — подгруппа в $G$).** Очевидно, $e \in N(S)$ (так как $eSe^{-1} = S$). Если $a, b \in N(S)$, то $aSa^{-1} = S$ и $bSb^{-1} = S$, откуда $b^{-1}Sb = S$, следовательно:
+**Шаг 1 ($N(S)$ — подгруппа в $G$).** По определению $e \in N(S)$ (так как $eSe^{-1} = S$). Если $a, b \in N(S)$, то $aSa^{-1} = S$ и $bSb^{-1} = S$, откуда $b^{-1}Sb = S$, следовательно:
 
 $$
 (ab^{-1})S(ab^{-1})^{-1} = a(b^{-1}Sb)a^{-1} = aSa^{-1} = S \implies ab^{-1} \in N(S).
@@ -1076,3 +1089,74 @@ $$
 9. Как с помощью ТЭГ доказать изоморфизм $(\mathbb{R}/\mathbb{Z}, +) \cong (\Gamma, \cdot)$?
 10. Сколько характеров имеет циклическая группа порядка $n$ и какие значения они могут принимать?
 11. Выведите уравнение классов $|G| = |Z(G)| + \sum n_i$ через биекцию между левыми смежными классами по нормализатору и сопряжёнными элементами, и проверьте его на группе $S_3$.
+
+---
+
+## Задачи на отработку
+
+### Задача 1. Ядро и образ гомоморфизма матриц
+Рассмотрим отображение $\varphi : GL_n(\mathbb{R}) \to \mathbb{R}^*$, заданное формулой $\varphi(A) = \det(A)$.
+1. Покажите, что $\varphi$ — эпиморфизм групп.
+2. Найдите его ядро $\operatorname{Ker}\varphi$ и опишите факторгруппу $GL_n(\mathbb{R}) / \operatorname{Ker}\varphi$ с помощью теоремы об эпиморфизме.
+
+<details>
+<summary>Решение</summary>
+
+1. **Гомоморфизм:** по теореме об определителе произведения матриц $\det(AB) = \det(A)\det(B)$ для любых $A, B \in GL_n(\mathbb{R})$.
+   **Сюръективность:** для любого $c \in \mathbb{R}^*$ диагональная матрица $D = \operatorname{diag}(c, 1, \dots, 1)$ лежит в $GL_n(\mathbb{R})$ и удовлетворяет $\det(D) = c$. Значит, $\operatorname{Im}\varphi = \mathbb{R}^*$.
+2. **Ядро:** $\operatorname{Ker}\varphi = \{A \in GL_n(\mathbb{R}) \mid \det(A) = 1\} = SL_n(\mathbb{R})$ (специальная линейная группа). В частности, $SL_n(\mathbb{R}) \trianglelefteq GL_n(\mathbb{R})$.
+3. **Факторгруппа:** по теореме об эпиморфизме групп
+   $$
+   GL_n(\mathbb{R}) / SL_n(\mathbb{R}) \cong \mathbb{R}^*.
+   $$
+
+</details>
+
+### Задача 2. Проверка изоморфности групп малого порядка
+Изоморфны ли следующие пары групп? Ответ обоснуйте.
+1. $(\mathbb{Z}_4, +)$ и $(\mathbb{Z}_5^*, \cdot)$;
+2. $(\mathbb{Z}_4, +)$ и $(\mathbb{Z}_8^*, \cdot)$.
+
+<details>
+<summary>Решение</summary>
+
+1. **Да, изоморфны.** Группа $\mathbb{Z}_5^* = \{1, 2, 3, 4\}$ имеет порядок $4$ и циклическая с образующим $2$ ($2^1 = 2$, $2^2 = 4$, $2^3 = 3$, $2^4 = 1$). По теореме об изоморфизме циклических групп одного порядка $(\mathbb{Z}_5^*, \cdot) \cong (\mathbb{Z}_4, +)$ (явный изоморфизм: $k \mapsto 2^k \bmod 5$).
+2. **Нет, не изоморфны.** Обе группы имеют порядок $4$, но в $(\mathbb{Z}_4, +)$ есть элемент порядка $4$ (единица), тогда как в $\mathbb{Z}_8^* = \{1, 3, 5, 7\}$ все неединичные элементы имеют порядок $2$ ($3^2 \equiv 5^2 \equiv 7^2 \equiv 1 \pmod 8$). Поскольку изоморфизм сохраняет порядки элементов, группы не изоморфны.
+
+**Ответ:** 1) да; 2) нет.
+
+</details>
+
+### Задача 3. Гомоморфизмы между циклическими группами
+Найдите все гомоморфизмы $\varphi : \mathbb{Z}_{12}(+) \to \mathbb{Z}_{18}(+)$. Сколько из них инъективны?
+
+<details>
+<summary>Решение</summary>
+
+**Шаг 1.** Поскольку $\mathbb{Z}_{12} = \langle 1 \rangle$, любой гомоморфизм однозначно определяется образом образующего $a = \varphi(1) \in \mathbb{Z}_{18}$: тогда $\varphi(k) = ka \bmod 18$.
+
+**Шаг 2.** Для корректности необходимо и достаточно, чтобы $12a \equiv 0 \pmod{18}$, то есть $\operatorname{ord}_{\mathbb{Z}_{18}}(a) \mid 12$. Сокращая сравнение $12a \equiv 0 \pmod{18}$ на $6$, получаем $2a \equiv 0 \pmod 3 \iff 3 \mid a$.
+
+**Шаг 3.** В $\mathbb{Z}_{18}$ ровно $6$ элементов, кратных $3$: $a \in \{0, 3, 6, 9, 12, 15\}$. Значит, существует ровно $6$ гомоморфизмов $\varphi_a(k) = ka \bmod 18$.
+
+**Шаг 4 (инъективность).** Для инъективности необходимо $\operatorname{ord}_{\mathbb{Z}_{18}}(a) = 12$, но по теореме Лагранжа порядок любого элемента в $\mathbb{Z}_{18}$ делит $18$, а $12 \nmid 18$. Следовательно, инъективных гомоморфизмов нет ($0$).
+
+**Ответ:** $6$ гомоморфизмов ($k \mapsto 3mk \bmod 18$, $m = 0, \dots, 5$); инъективных нет.
+
+</details>
+
+### Задача 4. Основная теорема о гомоморфизме (экзаменационный вопрос)
+С помощью теоремы об эпиморфизме групп докажите изоморфизм $\mathbb{Z}_n / d\mathbb{Z}_n \cong \mathbb{Z}_d$ для любого делителя $d \mid n$.
+
+<details>
+<summary>Решение</summary>
+
+Определим отображение $\varphi : \mathbb{Z}_n(+) \to \mathbb{Z}_d(+)$ формулой $\varphi(x \bmod n) = x \bmod d$.
+
+1. **Корректность:** если $x \equiv y \pmod n$, то $n \mid (x - y)$; так как $d \mid n$, имеем $d \mid (x - y)$, то есть $x \equiv y \pmod d$.
+2. **Гомоморфизм и сюръективность:** $\varphi((x + y) \bmod n) = (x + y) \bmod d = \varphi(x) +_d \varphi(y)$. Для любого $r \in \{0, \dots, d - 1\}$ имеем $\varphi(r) = r$, поэтому $\operatorname{Im}\varphi = \mathbb{Z}_d$.
+3. **Ядро:** $\operatorname{Ker}\varphi = \{x \in \mathbb{Z}_n \mid x \equiv 0 \pmod d\} = d\mathbb{Z}_n$.
+
+По теореме об эпиморфизме групп $\mathbb{Z}_n / \operatorname{Ker}\varphi \cong \operatorname{Im}\varphi$, то есть $\mathbb{Z}_n / d\mathbb{Z}_n \cong \mathbb{Z}_d$.
+
+</details>
