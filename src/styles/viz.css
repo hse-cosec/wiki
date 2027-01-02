@@ -1,0 +1,501 @@
+/* ==========================================================================
+   HSE COSEC Wiki — Interactive Visualizations Design System
+   Согласовано с Editorial Handbook Design System (палитра «Слива»)
+   ========================================================================== */
+
+.wiki-viz-host {
+  margin: 1.5rem 0;
+  font-family: var(--sl-font);
+  color: var(--sl-color-white);
+}
+
+.wiki-viz-loading {
+  padding: 1.25rem 1.5rem;
+  border: 1px dashed var(--sl-color-hairline);
+  border-radius: 14px;
+  background: var(--wiki-surface-subtle);
+  color: var(--sl-color-gray-3);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.wiki-viz-card {
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 16px;
+  background: var(--wiki-surface-elevated);
+  box-shadow: var(--wiki-card-shadow);
+  overflow: hidden;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.wiki-viz-card:hover {
+  border-color: color-mix(in srgb, var(--sl-color-accent) 42%, var(--sl-color-hairline));
+}
+
+.wiki-viz-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.9rem;
+  padding: 0.9rem 1.15rem;
+  border-bottom: 1px solid var(--sl-color-hairline);
+  background: var(--wiki-surface-subtle);
+}
+
+.wiki-viz-header-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  min-width: 0;
+}
+
+.wiki-viz-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.wiki-viz-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-accent-high);
+  font-family: var(--sl-font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.wiki-viz-title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--sl-color-white);
+}
+
+.wiki-viz-subtitle {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--sl-color-gray-3);
+}
+
+.wiki-viz-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1rem;
+  padding: 0.75rem 1.15rem;
+  border-bottom: 1px solid var(--sl-color-hairline);
+  background: color-mix(in srgb, var(--wiki-surface-subtle) 55%, var(--wiki-surface-elevated));
+}
+
+.wiki-viz-controls:empty {
+  display: none;
+}
+
+.wiki-viz-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.83rem;
+  color: var(--sl-color-gray-2);
+}
+
+.wiki-viz-control-label {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.wiki-viz-control-val {
+  font-family: var(--sl-font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--sl-color-accent-high);
+  min-width: 2.2rem;
+  text-align: right;
+}
+
+.wiki-viz-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 7.5rem;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--sl-color-hairline);
+  accent-color: var(--sl-color-accent);
+  cursor: pointer;
+}
+
+.wiki-viz-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--sl-color-accent);
+  border: 2px solid var(--wiki-surface-elevated);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+}
+
+.wiki-viz-range::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--sl-color-accent);
+  border: 2px solid var(--wiki-surface-elevated);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+}
+
+.wiki-viz-select,
+.wiki-viz-input {
+  padding: 0.3rem 0.55rem;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 8px;
+  background: var(--wiki-surface-elevated);
+  color: var(--sl-color-white);
+  font-family: var(--sl-font-mono);
+  font-size: 0.82rem;
+  outline: none;
+  transition: border-color 0.14s ease;
+}
+
+.wiki-viz-select:focus,
+.wiki-viz-input:focus {
+  border-color: var(--sl-color-accent);
+}
+
+.wiki-viz-input {
+  width: 4.5rem;
+}
+
+.wiki-viz-pills {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.28rem;
+  padding: 0.18rem;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 10px;
+  background: var(--wiki-surface-subtle);
+}
+
+.wiki-viz-pill {
+  padding: 0.24rem 0.62rem;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--sl-color-gray-2);
+  font-family: var(--sl-font);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.wiki-viz-pill:hover {
+  color: var(--sl-color-white);
+  background: color-mix(in srgb, var(--sl-color-accent) 12%, transparent);
+}
+
+.wiki-viz-pill.is-active {
+  background: var(--sl-color-accent);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.wiki-viz-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.72rem;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 8px;
+  background: var(--wiki-surface-elevated);
+  color: var(--sl-color-gray-1);
+  font-family: var(--sl-font);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+
+.wiki-viz-btn:hover {
+  border-color: var(--sl-color-accent);
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-accent-high);
+}
+
+.wiki-viz-btn--primary {
+  border-color: var(--sl-color-accent);
+  background: var(--sl-color-accent);
+  color: #ffffff;
+}
+
+.wiki-viz-btn--primary:hover {
+  filter: brightness(1.08);
+  background: var(--sl-color-accent);
+  color: #ffffff;
+}
+
+.wiki-viz-stage {
+  padding: 1rem 1.15rem;
+  position: relative;
+}
+
+.wiki-viz-canvas-wrap {
+  position: relative;
+  width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--sl-color-hairline-light);
+  background: var(--wiki-surface-subtle);
+}
+
+.wiki-viz-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.wiki-viz-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (max-width: 46rem) {
+  .wiki-viz-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+.wiki-viz-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.72rem 1.15rem;
+  border-top: 1px solid var(--sl-color-hairline);
+  background: var(--wiki-surface-subtle);
+  font-size: 0.83rem;
+  color: var(--sl-color-gray-2);
+}
+
+.wiki-viz-footer:empty {
+  display: none;
+}
+
+.wiki-viz-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.9rem;
+  align-items: center;
+}
+
+.wiki-viz-metric {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 8px;
+  background: var(--wiki-surface-elevated);
+  border: 1px solid var(--sl-color-hairline);
+  font-size: 0.8rem;
+}
+
+.wiki-viz-metric-k {
+  color: var(--sl-color-gray-3);
+}
+
+.wiki-viz-metric-v {
+  font-family: var(--sl-font-mono);
+  font-weight: 600;
+  color: var(--sl-color-white);
+}
+
+/* Таблицы (Кэли, Евклид, КТО, Решето, Квадратичные вычеты) */
+.wiki-viz-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 10px;
+}
+
+.wiki-viz-table {
+  display: table;
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--sl-font-mono);
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+.wiki-viz-table th,
+.wiki-viz-table td {
+  padding: 0.38rem 0.45rem;
+  border: 1px solid var(--sl-color-hairline-light);
+  transition: background-color 0.12s ease, color 0.12s ease, transform 0.12s ease;
+}
+
+.wiki-viz-table th {
+  background: var(--wiki-surface-subtle);
+  color: var(--sl-color-gray-2);
+  font-weight: 700;
+}
+
+.wiki-viz-cayley th.is-clickable,
+.wiki-viz-cayley td.is-clickable {
+  cursor: pointer;
+}
+
+.wiki-viz-cayley th.is-selected {
+  background: var(--sl-color-accent);
+  color: #ffffff;
+}
+
+.wiki-viz-cayley td.is-identity {
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1.5px var(--sl-color-accent);
+}
+
+.wiki-viz-cayley td.is-highlight {
+  outline: 2px solid var(--sl-color-accent);
+  outline-offset: -2px;
+  font-weight: 700;
+}
+
+.wiki-viz-info-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 12px;
+  background: var(--wiki-surface-subtle);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.wiki-viz-info-title {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--sl-color-white);
+}
+
+.wiki-viz-mono {
+  font-family: var(--sl-font-mono);
+  font-size: 0.82rem;
+}
+
+.wiki-viz-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.32rem;
+}
+
+.wiki-viz-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.48rem;
+  border-radius: 6px;
+  font-family: var(--sl-font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid var(--sl-color-hairline);
+  background: var(--wiki-surface-elevated);
+}
+
+.wiki-viz-sieve-grid {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.wiki-viz-sieve-cell {
+  aspect-ratio: 1 / 0.82;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  font-family: var(--sl-font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid var(--sl-color-hairline-light);
+  background: var(--wiki-surface-elevated);
+  color: var(--sl-color-gray-2);
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+
+.wiki-viz-sieve-cell.is-prime {
+  background: var(--sl-color-accent-low);
+  border-color: color-mix(in srgb, var(--sl-color-accent) 50%, transparent);
+  color: var(--sl-color-accent-high);
+}
+
+.wiki-viz-sieve-cell.is-active-prime {
+  background: var(--sl-color-accent);
+  border-color: var(--sl-color-accent);
+  color: #ffffff;
+  transform: scale(1.05);
+}
+
+.wiki-viz-sieve-cell.is-composite {
+  opacity: 0.35;
+  text-decoration: line-through;
+}
+
+.wiki-viz-sieve-cell.is-current-multiple {
+  opacity: 1;
+  background: rgba(251, 113, 133, 0.2);
+  border-color: #fb7185;
+  color: #fb7185;
+  text-decoration: line-through;
+}
+
+.wiki-viz-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.9rem;
+  font-size: 0.78rem;
+  color: var(--sl-color-gray-2);
+}
+
+.wiki-viz-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.wiki-viz-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.wiki-viz-error {
+  padding: 0.9rem 1.1rem;
+  border: 1px solid #fb7185;
+  border-radius: 12px;
+  background: rgba(251, 113, 133, 0.1);
+  color: #fb7185;
+  font-family: var(--sl-font-mono);
+  font-size: 0.82rem;
+}

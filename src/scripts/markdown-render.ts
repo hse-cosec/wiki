@@ -150,6 +150,14 @@ export function renderMarkdownToHtml(markdown: string): string {
     );
   });
 
+  // 1b. Интерактивные визуализации (```viz)
+  src = src.replace(/^```viz[ \t]*\n([\s\S]*?)^```[ \t]*$/gm, (_m, rawJson: string) => {
+    const attr = escapeHtml(rawJson.trim()).replaceAll('"', '&quot;');
+    return stash(
+      `<div class="wiki-viz-host not-content" data-viz-config="${attr}"><div class="wiki-viz-loading">Загрузка интерактивной иллюстрации…</div></div>`,
+    );
+  });
+
   // 2. Обычные fenced-блоки кода
   src = src.replace(/^```([\w-]*)[ \t]*\n([\s\S]*?)^```[ \t]*$/gm, (_m, lang: string, code: string) => {
     const cls = lang ? ` class="language-${escapeHtml(lang)}"` : '';

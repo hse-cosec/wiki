@@ -6,6 +6,7 @@ import {
   serializeMarkdownFile,
 } from './markdown-render';
 import { initCustomSelects, syncCustomSelect } from './custom-select';
+import { renderVizIn } from './viz';
 
 interface EditorConfig {
   apiUrl: string;
@@ -296,6 +297,7 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
         : '';
       previewEl.innerHTML = heading + renderMarkdownToHtml(bodyEl.value);
       void renderMermaidIn(previewEl);
+      void renderVizIn(previewEl);
     }, 120);
   };
 

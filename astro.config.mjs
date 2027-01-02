@@ -4,6 +4,7 @@ import starlight from '@astrojs/starlight';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import { remarkMermaid } from './src/plugins/remark-mermaid.mjs';
+import { remarkViz } from './src/plugins/remark-viz.mjs';
 
 // https://astro.build/config
 export default defineConfig({
@@ -18,7 +19,7 @@ export default defineConfig({
 
   markdown: {
     processor: unified({
-      remarkPlugins: [remarkMath, remarkMermaid],
+      remarkPlugins: [remarkMath, remarkMermaid, remarkViz],
       rehypePlugins: [rehypeKatex],
     }),
   },
@@ -75,6 +76,7 @@ export default defineConfig({
       customCss: [
         'katex/dist/katex.min.css',
         './src/styles/custom.css',
+        './src/styles/viz.css',
       ],
       components: {
         Head: './src/components/Head.astro',

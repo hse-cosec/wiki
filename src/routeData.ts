@@ -23,6 +23,7 @@ function renameSubgroups(entries: SidebarEntry[]): SidebarEntry[] {
     return {
       ...entry,
       label: mapped ?? entry.label,
+      collapsed: false,
       entries: renameSubgroups(entry.entries),
     };
   });
@@ -33,21 +34,27 @@ function hasCurrentEntry(entry: SidebarEntry): boolean {
   return entry.entries.some(hasCurrentEntry);
 }
 
+function isHrefInsideSubject(href: string | undefined, slug: string): boolean {
+  if (!href) return false;
+  return href.includes(`/subjects/${slug}/`) || href.endsWith(`/subjects/${slug}`);
+}
+
 export const onRequest = defineRouteMiddleware(async (context) => {
   const { starlightRoute } = context.locals;
   const groups = await getSubjectGroups();
   const metaBySlug = new Map(groups.map((g) => [g.slug, g]));
+  const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
 
-  // Разворачиваем лишнюю обёртку «Предметы», чтобы курсы шли сразу на верхнем уровне
+  // Разворачиваем лишнюю обёртку «Предметы», чтобы работать напрямую со списком предметов
   const rootEntries: SidebarEntry[] =
     starlightRoute.sidebar.length === 1 && starlightRoute.sidebar[0]?.type === 'group'
       ? starlightRoute.sidebar[0].entries
       : starlightRoute.sidebar;
 
-  const subjectItems: Array<{ course: number | null; title: string; entry: SidebarEntry }> =
+  const subjectItems: Array<{ slug: string | null; course: number | null; title: string; entry: SidebarEntry }> =
     rootEntries.map((entry) => {
       if (entry.type !== 'group') {
-        return { course: null, title: entry.label, entry };
+        return { slug: null, course: null, title: entry.label, entry };
       }
 
       const slug = entry.label;
@@ -59,6 +66,7 @@ export const onRequest = defineRouteMiddleware(async (context) => {
       // Если в предмете пока только главная страница (index.md) — показываем её прямой ссылкой без лишней вложенности
       if (children.length === 1 && children[0]?.type === 'link') {
         return {
+          slug,
           course,
           title: humanTitle,
           entry: {
@@ -83,23 +91,60 @@ export const onRequest = defineRouteMiddleware(async (context) => {
       });
 
       return {
+        slug,
         course,
         title: humanTitle,
         entry: {
           ...entry,
           label: humanTitle,
+          collapsed: false,
+          badge: course !== null ? { text: `${course} курс`, variant: 'default' } : undefined,
           entries: normalizedChildren,
         },
       };
     });
 
+  // Определяем текущий предмет по ID страницы или активной ссылке в сайдбаре
+  const entryId = starlightRoute.entry?.id ?? '';
+  const idMatch = entryId.match(/^subjects\/([^/]+)/);
+  const currentSlug = idMatch ? idMatch[1] : null;
+
+  const activeSubject =
+    (currentSlug ? subjectItems.find((item) => item.slug === currentSlug) : undefined) ??
+    subjectItems.find((item) => hasCurrentEntry(item.entry));
+
+  // На страницах предмета показываем в сайдбаре только этот предмет + быструю ссылку ко всем предметам
+  if (activeSubject) {
+    const backLink: SidebarEntry = {
+      type: 'link',
+      label: '← Все предметы',
+      href: `${base}/`,
+      isCurrent: false,
+      badge: undefined,
+      attrs: { class: 'wiki-sidebar-back' },
+    };
+
+    starlightRoute.sidebar = [backLink, activeSubject.entry];
+
+    // Ограничиваем кнопки «Предыдущая / Следующая» границами текущего предмета
+    if (activeSubject.slug && starlightRoute.pagination) {
+      if (!isHrefInsideSubject(starlightRoute.pagination.prev?.href, activeSubject.slug)) {
+        starlightRoute.pagination.prev = undefined;
+      }
+      if (!isHrefInsideSubject(starlightRoute.pagination.next?.href, activeSubject.slug)) {
+        starlightRoute.pagination.next = undefined;
+      }
+    }
+    return;
+  }
+
+  // Запасной режим для прочих страниц (если когда-либо появится страница с сайдбаром вне subjects/)
   const hasAnyCourse = subjectItems.some((item) => item.course !== null);
   if (!hasAnyCourse) {
     starlightRoute.sidebar = subjectItems.map((item) => item.entry);
     return;
   }
 
-  // Группируем предметы по курсам (1 курс .. 5 курс, затем Прочее)
   const buckets = new Map<number | null, typeof subjectItems>();
   for (const item of subjectItems) {
     const list = buckets.get(item.course) ?? [];
@@ -113,30 +158,15 @@ export const onRequest = defineRouteMiddleware(async (context) => {
     return a - b;
   });
 
-  const multipleBuckets = sortedCourseKeys.length > 1;
-
   starlightRoute.sidebar = sortedCourseKeys.map((courseKey): SidebarEntry => {
     const items = (buckets.get(courseKey) ?? []).sort((a, b) =>
       a.title.localeCompare(b.title, 'ru'),
     );
-    const collapseInnerSubjects = items.length > 3;
-    const entries = items.map((item): SidebarEntry => {
-      if (item.entry.type === 'group' && collapseInnerSubjects) {
-        return {
-          ...item.entry,
-          collapsed: !hasCurrentEntry(item.entry),
-        };
-      }
-      return item.entry;
-    });
-
-    const isActiveBucket = entries.some(hasCurrentEntry);
-
     return {
       type: 'group',
       label: courseKey === null ? 'Прочее' : `${courseKey} курс`,
-      entries,
-      collapsed: multipleBuckets ? !isActiveBucket : false,
+      entries: items.map((item) => item.entry),
+      collapsed: true,
       badge: undefined,
     };
   });
