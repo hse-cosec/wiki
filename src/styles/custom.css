@@ -566,28 +566,37 @@ starlight-toc a[aria-current='true'] {
   justify-content: center;
 }
 
-/* Спойлеры <details> для доказательств и решений */
+/* Спойлеры <details> для доказательств и решений (типографика учебника) */
 .sl-markdown-content details {
-  margin-block: 1.35rem;
-  padding: 0.9rem 1.15rem;
+  margin-block: 1.4rem;
+  padding: 0.85rem 1.15rem;
   border: 1px solid var(--sl-color-hairline);
   border-radius: 12px;
   background-color: var(--wiki-surface-subtle);
-  transition: border-color 0.15s ease;
+  transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .sl-markdown-content details:hover {
   border-color: color-mix(in srgb, var(--sl-color-accent) 45%, var(--sl-color-hairline));
 }
 
+.sl-markdown-content details[open] {
+  padding: 1rem 1.35rem 1.15rem;
+  border-inline-start: 3px solid var(--sl-color-accent);
+  background-color: color-mix(in srgb, var(--wiki-surface-subtle) 78%, var(--wiki-surface-elevated));
+  box-shadow: var(--wiki-card-shadow);
+}
+
 .sl-markdown-content details summary {
   cursor: pointer;
+  font-size: 0.94rem;
   font-weight: 600;
   color: var(--sl-color-white);
   list-style: none;
   display: flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.6rem;
+  user-select: none;
 }
 
 .sl-markdown-content details summary::-webkit-details-marker {
@@ -599,8 +608,8 @@ starlight-toc a[aria-current='true'] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.3rem;
-  height: 1.3rem;
+  width: 1.35rem;
+  height: 1.35rem;
   border-radius: 6px;
   background: var(--sl-color-accent-low);
   color: var(--sl-color-accent-high);
@@ -617,9 +626,51 @@ starlight-toc a[aria-current='true'] {
 }
 
 .sl-markdown-content details[open] summary {
-  margin-bottom: 0.85rem;
-  padding-bottom: 0.65rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.7rem;
   border-bottom: 1px solid var(--sl-color-hairline);
+}
+
+/* Внутренний ритм текста, списков и формул внутри раскрытого доказательства */
+.sl-markdown-content details[open] > :not(summary) {
+  color: var(--sl-color-gray-1);
+  font-size: 0.97rem;
+  line-height: 1.76;
+}
+
+.sl-markdown-content details[open] > p,
+.sl-markdown-content details[open] > ul,
+.sl-markdown-content details[open] > ol {
+  margin-block: 0.78rem;
+}
+
+.sl-markdown-content details[open] li + li {
+  margin-top: 0.45rem;
+}
+
+.sl-markdown-content details[open] strong {
+  color: var(--sl-color-white);
+}
+
+.sl-markdown-content details[open] .katex-display {
+  margin: 0.95rem 0;
+  padding: 0.65rem 0.95rem;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--sl-color-hairline) 80%, transparent);
+  background: color-mix(in srgb, var(--wiki-surface-elevated) 82%, transparent);
+  overflow-x: auto;
+}
+
+/* Символ конца доказательства (Q.E.D.) в правом нижнем углу */
+.sl-markdown-content details[open]::after {
+  content: '∎';
+  display: block;
+  text-align: right;
+  font-size: 0.95rem;
+  line-height: 1;
+  color: var(--sl-color-accent-high);
+  opacity: 0.85;
+  margin-top: 0.65rem;
 }
 
 /* Карточки перехода Предыдущая / Следующая лекция */
