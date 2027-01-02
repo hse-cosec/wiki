@@ -1,4 +1,7 @@
+export { ReadingProgress } from './reading';
+
 export interface Env {
+  READING: DurableObjectNamespace;
   GITHUB_OWNER: string;
   GITHUB_REPO: string;
   GITHUB_BRANCH?: string;
@@ -178,7 +181,7 @@ async function getAuthenticatedUser(request: Request, env: Env): Promise<Session
   const secret = getSigningSecret(env);
   if (!secret) return null;
   const user = await verifyToken<SessionUser>(match[1].trim(), secret);
-  if (!user || typeof user.exp !== 'number' || user.exp < Math.floor(Date.now() / 1000)) {
+  if (!user || !Number.isSafeInteger(user.id) || user.id <= 0 || !user.login || typeof user.exp !== 'number' || user.exp < Math.floor(Date.now() / 1000)) {
     return null;
   }
   return user;
@@ -479,6 +482,23 @@ export default {
       const redirectUrl = new URL(state.returnTo);
       redirectUrl.hash = `gh_session=${encodeURIComponent(sessionToken)}`;
       return Response.redirect(redirectUrl.toString(), 302);
+    }
+
+    if (url.pathname === '/api/progress') {
+      const headers = { ...cors, 'Cache-Control': 'private, no-store' };
+      const user = await getAuthenticatedUser(request, env);
+      if (!user) return jsonResponse({ error: 'Требуется вход' }, 401, headers);
+      if (!['GET', 'POST'].includes(request.method)) return new Response(null, { status: 405, headers });
+      if (request.method === 'POST' && Number(request.headers.get('content-length') ?? Infinity) > 60_000) {
+        return new Response(null, { status: 413, headers });
+      }
+      const store = env.READING.get(env.READING.idFromName(String(user.id)));
+      const result = await store.fetch('https://reading.local/', {
+        method: request.method, body: request.body,
+      });
+      if (!result.ok) return new Response(result.body, { status: result.status, headers });
+      const { entries } = await result.json<{ entries: unknown[] }>();
+      return jsonResponse({ user: { id: user.id, login: user.login }, entries }, 200, headers);
     }
 
     // 4. Current logged-in user

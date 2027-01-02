@@ -1,4 +1,5 @@
 ---
+import ReadingPanel from './ReadingPanel.astro';
 import Default from '@astrojs/starlight/components/PageTitle.astro';
 
 const entry = Astro.locals.starlightRoute.entry;
@@ -16,13 +17,11 @@ const editorHref = isSubjectDoc
 ---
 
 {!isCustomLanding && <Default />}
-{(status || isSubjectDoc) && (
+{(status === 'Verified' || isSubjectDoc) && (
   <div class="doc-meta">
+    {isSubjectDoc && <ReadingPanel subject={entry.id.split('/')[1]} />}
     {status === 'Verified' && (
       <span class="doc-status-badge doc-status-badge--verified">Verified</span>
-    )}
-    {status === 'AI-draft' && (
-      <span class="doc-status-badge doc-status-badge--draft">AI-draft</span>
     )}
     {isSubjectDoc && (
       <div class="doc-meta-links">

@@ -1,8 +1,4 @@
-type MermaidTheme = 'dark' | 'default';
-
-function getMermaidTheme(): MermaidTheme {
-  return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'default';
-}
+import { renderDiagrams } from './render-diagrams';
 
 async function initMermaid(): Promise<void> {
   const nodes = Array.from(document.querySelectorAll<HTMLElement>('pre.mermaid'));
@@ -14,15 +10,7 @@ async function initMermaid(): Promise<void> {
     }
   }
 
-  const { default: mermaid } = await import('mermaid');
-
   const renderAll = async () => {
-    mermaid.initialize({
-      startOnLoad: false,
-      securityLevel: 'strict',
-      theme: getMermaidTheme(),
-    });
-
     for (const node of nodes) {
       const code = node.dataset.mermaidCode;
       if (!code) continue;
@@ -30,14 +18,14 @@ async function initMermaid(): Promise<void> {
       node.textContent = code;
     }
 
-    await mermaid.run({ nodes });
+    await renderDiagrams(nodes);
   };
 
   await renderAll();
 
-  let currentTheme = getMermaidTheme();
+  let currentTheme = document.documentElement.dataset.theme;
   const observer = new MutationObserver(() => {
-    const nextTheme = getMermaidTheme();
+    const nextTheme = document.documentElement.dataset.theme;
     if (nextTheme !== currentTheme) {
       currentTheme = nextTheme;
       void renderAll();

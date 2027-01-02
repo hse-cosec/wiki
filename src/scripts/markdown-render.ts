@@ -1,3 +1,4 @@
+import { renderDiagrams } from './render-diagrams';
 import katex from 'katex';
 import { marked } from 'marked';
 
@@ -159,25 +160,7 @@ export function renderMarkdownToHtml(markdown: string): string {
     return stash(`<pre><code${cls}>${escapeHtml(code)}</code></pre>`);
   });
 
-  // 3. Выноски Starlight (используем нативные классы Starlight .starlight-aside)
-  src = src.replace(
-    /^:::(note|tip|caution|danger)(?:\[([^\]]+)\])?[ \t]*\n([\s\S]*?)^:::[ \t]*$/gm,
-    (_m, kind: string, customTitle: string | undefined, inner: string) => {
-      const defaults: Record<string, string> = {
-        note: 'Заметка',
-        tip: 'Совет',
-        caution: 'Внимание',
-        danger: 'Важно',
-      };
-      const title = customTitle?.trim() || defaults[kind] || kind;
-      const innerHtml = renderMarkdownToHtml(inner.trim());
-      return stash(
-        `<aside class="starlight-aside starlight-aside--${kind}"><p class="starlight-aside__title">${escapeHtml(title)}</p><div class="starlight-aside__content">${innerHtml}</div></aside>`,
-      );
-    },
-  );
-
-  // 4. Блочные формулы $$ ... $$
+  // 3. Блочные формулы $$ ... $$
   src = src.replace(/\$\$\s*\n([\s\S]*?)\n\s*\$\$/g, (_m, tex: string) => {
     try {
       return stash(
@@ -188,12 +171,12 @@ export function renderMarkdownToHtml(markdown: string): string {
     }
   });
 
-  // 5. Inline-код защищаем перед строчными формулами
+  // 4. Inline-код защищаем перед строчными формулами
   src = src.replace(/`([^`\n]+)`/g, (_m, code: string) => {
     return stash(`<code>${escapeHtml(code)}</code>`);
   });
 
-  // 6. Строчные формулы $...$
+  // 5. Строчные формулы $...$
   src = src.replace(/(?<!\\)\$([^$\n]+?)(?<!\\)\$/g, (_m, tex: string) => {
     try {
       return stash(
@@ -204,11 +187,30 @@ export function renderMarkdownToHtml(markdown: string): string {
     }
   });
 
+  // 6. Сначала защищаем формулы, чтобы скобки в LaTeX не закрывали заголовок выноски.
+  src = src.replace(
+    /^:::(note|tip|caution|danger)(?:\[([^\n]*)\])?[ \t]*\n([\s\S]*?)^:::[ \t]*$/gm,
+    (_m, kind: string, customTitle: string | undefined, inner: string) => {
+      const defaults: Record<string, string> = {
+        note: 'Заметка',
+        tip: 'Совет',
+        caution: 'Внимание',
+        danger: 'Важно',
+      };
+      const title = customTitle?.trim() || defaults[kind] || kind;
+      const innerHtml = marked.parse(inner.trim(), { async: false, gfm: true, breaks: false });
+      return stash(
+        `<aside class="starlight-aside starlight-aside--${kind}"><p class="starlight-aside__title">${escapeHtml(title)}</p><div class="starlight-aside__content">${innerHtml}</div></aside>`,
+      );
+    },
+  );
+
   let html = marked.parse(src, { async: false, gfm: true, breaks: false }) as string;
 
-  for (const [key, value] of placeholders.entries()) {
-    html = html.replaceAll(`<p>${key}</p>`, value);
-    html = html.replaceAll(key, value);
+  // Выноски могут содержать токены формул и кода, поэтому раскрываем их первыми.
+  for (const [key, value] of [...placeholders].reverse()) {
+    html = html.replaceAll(`<p>${key}</p>`, () => value);
+    html = html.replaceAll(key, () => value);
   }
 
   return sanitizePreviewHtml(html);
@@ -218,14 +220,8 @@ export async function renderMermaidIn(container: HTMLElement): Promise<void> {
   const nodes = Array.from(container.querySelectorAll<HTMLElement>('pre.mermaid'));
   if (nodes.length === 0) return;
 
-  const { default: mermaid } = await import('mermaid');
-  mermaid.initialize({
-    startOnLoad: false,
-    securityLevel: 'strict',
-    theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'default',
-  });
   try {
-    await mermaid.run({ nodes });
+    await renderDiagrams(nodes);
   } catch {
     // При неполном синтаксисе во время набора оставляем исходник
   }

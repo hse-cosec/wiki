@@ -115,20 +115,6 @@ function drawAmbientPlum(
   ctx.fillStyle = bodyGrad;
   ctx.fill();
 
-  // Characteristic plum cleft crease
-  ctx.beginPath();
-  for (let k = 0; k <= 10; k += 1) {
-    const t = k / 10;
-    const py = -r * 0.92 + t * r * 1.88;
-    const px = -Math.sin(t * Math.PI) * r * 0.15 + r * 0.05;
-    if (k === 0) ctx.moveTo(px, py);
-    else ctx.lineTo(px, py);
-  }
-  ctx.strokeStyle = 'rgba(28, 7, 56, 0.35)';
-  ctx.lineWidth = Math.max(1.2, r * 0.07);
-  ctx.lineCap = 'round';
-  ctx.stroke();
-
   // Soft specular highlight
   ctx.save();
   ctx.translate(-r * 0.32, -r * 0.32);

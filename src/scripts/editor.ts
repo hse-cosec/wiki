@@ -1,3 +1,5 @@
+import { captureSessionFromHash, loginWithGitHub, SESSION_STORAGE_KEY } from './github-session';
+import { linkEditorScroll } from './editor-scroll';
 import {
   escapeHtml,
   parseMarkdownFile,
@@ -28,8 +30,6 @@ interface AuthUser {
   name: string;
   avatarUrl: string;
 }
-
-const SESSION_STORAGE_KEY = 'hse-wiki-gh-session';
 
 const DEFAULT_LECTURE_BODY = `Краткое введение (1–2 предложения): о чём эта лекция.
 
@@ -99,19 +99,6 @@ function slugify(input: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
-function captureSessionFromHash(): string | null {
-  const hash = window.location.hash;
-  const match = hash.match(/gh_session=([^&]+)/);
-  if (match) {
-    const token = decodeURIComponent(match[1]);
-    localStorage.setItem(SESSION_STORAGE_KEY, token);
-    const cleanUrl = `${window.location.pathname}${window.location.search}`;
-    window.history.replaceState(null, '', cleanUrl);
-    return token;
-  }
-  return localStorage.getItem(SESSION_STORAGE_KEY);
-}
-
 function repoPathToArticleUrl(baseUrl: string, repoPath: string): string | null {
   const match = repoPath.match(/^src\/content\/docs\/(subjects\/.+)\.md$/);
   if (!match) return null;
@@ -154,7 +141,7 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
   const propsPanelEl = $<HTMLDivElement>('props-panel');
   const propsSummaryEl = $<HTMLSpanElement>('props-summary');
 
-  const titleEl = $<HTMLInputElement>('fm-title');
+  const titleEl = $<HTMLTextAreaElement>('fm-title');
   const courseEl = $<HTMLSelectElement>('fm-course');
   const descEl = $<HTMLInputElement>('fm-description');
   const statusEl = $<HTMLSelectElement>('fm-status');
@@ -286,16 +273,34 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
     }
   };
 
+  const refreshScroll = linkEditorScroll(bodyEl, previewEl);
+  // В браузерах без field-sizing сохраняем один скролл на всю левую панель.
+  const resizeFields = () => {
+    if (CSS.supports('field-sizing', 'content') || !bodyEl.clientWidth) return;
+    const pane = bodyEl.parentElement!;
+    const scroll = pane.scrollTop;
+    for (const field of [titleEl, bodyEl]) {
+      field.style.height = 'auto';
+      field.style.height = field.scrollHeight + 'px';
+    }
+    pane.scrollTop = scroll;
+    refreshScroll();
+  };
+  if (!CSS.supports('field-sizing', 'content')) {
+    new ResizeObserver(resizeFields).observe(bodyEl.parentElement!);
+    document.fonts.ready.then(resizeFields);
+  }
   let previewTimer: number | undefined;
   const schedulePreview = () => {
+    resizeFields();
     window.clearTimeout(previewTimer);
     previewTimer = window.setTimeout(() => {
       const heading = titleEl.value.trim()
         ? `<h1>${escapeHtml(titleEl.value.trim())}</h1>`
         : '';
       previewEl.innerHTML = heading + renderMarkdownToHtml(bodyEl.value);
-      void renderMermaidIn(previewEl);
-      void renderVizIn(previewEl);
+      refreshScroll();
+      void Promise.all([renderMermaidIn(previewEl), renderVizIn(previewEl)]).then(refreshScroll);
     }, 120);
   };
 
@@ -538,8 +543,7 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
 
   githubLoginBtn.addEventListener('click', () => {
     if (!config.apiUrl) return;
-    const returnTo = `${window.location.origin}${window.location.pathname}${window.location.search}`;
-    window.location.href = `${config.apiUrl}/api/auth/login?returnTo=${encodeURIComponent(returnTo)}`;
+    loginWithGitHub(config.apiUrl);
   });
 
   githubLogoutBtn.addEventListener('click', () => {
@@ -566,7 +570,10 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
   });
   filenameInputEl.addEventListener('input', updatePathUI);
 
-  titleEl.addEventListener('input', schedulePreview);
+  titleEl.addEventListener('input', () => {
+    if (titleEl.value.includes('\n')) titleEl.value = titleEl.value.replace(/\n+/g, ' ');
+    schedulePreview();
+  });
   bodyEl.addEventListener('input', schedulePreview);
 
   bodyEl.addEventListener('keydown', (event) => {
@@ -580,6 +587,7 @@ export async function mountEditor(config: EditorConfig): Promise<void> {
     const expanded = propsToggleBtn.getAttribute('aria-expanded') === 'true';
     propsToggleBtn.setAttribute('aria-expanded', String(!expanded));
     propsPanelEl.hidden = expanded;
+    refreshScroll();
   });
 
   courseEl.addEventListener('change', updatePropsSummary);

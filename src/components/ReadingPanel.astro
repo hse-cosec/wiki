@@ -1,0 +1,38 @@
+---
+import { getSubjectGroups } from '../lib/kb';
+import '../styles/reading.css';
+
+interface Props { subject?: string }
+const { subject } = Astro.props;
+const groups = (await getSubjectGroups()).filter(group => !subject || group.slug === subject);
+const lectures = groups.flatMap(group => group.docs
+  .filter(doc => doc.id.includes('/lectures/'))
+  .map(doc => ({ id: doc.id, title: doc.data.title })));
+const current = Astro.locals.starlightRoute.entry.id;
+const lecture = current.includes('/lectures/');
+const api = (import.meta.env.PUBLIC_WIKI_API_URL ?? '').trim().replace(/\/+$/, '');
+---
+<div class:list={['reading-panel', { 'reading-home': !subject }]} hidden
+  data-current={current} data-api={api} data-lectures={JSON.stringify(lectures)} data-pagefind-ignore>
+  {lecture && <button class="reading-toggle" type="button" aria-pressed="false">Отметить прочитанным</button>}
+  {subject && <span class="reading-count"></span>}
+  <a class="reading-resume" hidden></a>
+  <span class="reading-status" role="status"></span>
+  {api && <button type="button" class="reading-login" hidden>Войти через GitHub</button>}
+  <button type="button" class="reading-import" hidden>Перенести местный прогресс</button>
+  {!subject && (
+    <details class="reading-settings">
+      <summary>Мой прогресс</summary>
+      <div>
+        <p>Позиция в тексте сохраняется автоматически. Только твоя отметка засчитывает лекцию как прочитанную.</p>
+        <button type="button" data-export>Скачать JSON</button>
+        <button type="button" data-import>Загрузить JSON</button>
+        <input hidden type="file" accept=".json,application/json" />
+        <button type="button" data-reset>Сбросить прогресс</button>
+      </div>
+    </details>
+  )}
+</div>
+<script>
+  import '../scripts/reading';
+</script>

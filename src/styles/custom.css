@@ -361,6 +361,24 @@ site-search button[data-open-modal]:hover {
   color: var(--sl-color-white);
 }
 
+.sidebar-content .group-label:has(> .sl-badge) {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: 0.2rem;
+}
+
+.sidebar-content .group-label > .sl-badge {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--sl-color-gray-3);
+  font: 600 0.72rem/1.35 var(--sl-font);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
 /* Ссылка «← Все предметы» вверху сайдбара активного предмета */
 .sidebar-content a.wiki-sidebar-back {
   display: flex;
@@ -532,6 +550,64 @@ starlight-toc a[aria-current='true'] {
   margin-top: 0;
 }
 
+.sl-markdown-content .katex {
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+}
+
+/* KaTeX делит выражение на .base в допустимых местах переноса. */
+.sl-markdown-content .katex .base {
+  width: max-content;
+  white-space: nowrap;
+}
+
+/* Сначала переносим формулу целиком. Если она шире строки, даём
+   KaTeX разбить её на части, а неделимый остаток можно прокрутить. */
+.sl-markdown-content :not(.katex-display) > .katex {
+  display: inline-block;
+}
+
+.sl-markdown-content :not(.katex-display) > .katex:not(table *) {
+  /* Запас для выступающих за ширину буквы стрелок и курсива. */
+  padding-inline: 0.18em;
+  margin-inline: -0.18em;
+  max-width: 100%;
+  vertical-align: middle;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+/* В таблицах прокручивается вся таблица, а не отдельные ячейки. */
+.sl-markdown-content table:has(.katex) {
+  display: block;
+  overflow-x: auto;
+}
+
+.sl-markdown-content table:has(.katex) :is(td, th):not(:first-child) {
+  padding-inline-start: 0.7rem;
+}
+
+.sl-markdown-content table:has(.katex) :is(td, th):not(:last-child) {
+  padding-inline-end: 0.7rem;
+}
+
+.sl-markdown-content table :not(.katex-display) > .katex {
+  white-space: nowrap;
+}
+
+/* Сохраняем доступ к левому краю широких центрированных формул. */
+.sl-markdown-content .katex-display > .katex {
+  width: max-content;
+  min-width: 100%;
+}
+
+/* У надстрочной стрелки KaTeX родитель нулевой ширины. */
+.katex .accent-body svg {
+  max-width: none;
+  max-inline-size: none;
+}
+
 /* Блочные формулы KaTeX — аккуратная карточка с воздухом */
 .sl-markdown-content .katex-display {
   margin-block: 1.35rem;
@@ -549,12 +625,32 @@ starlight-toc a[aria-current='true'] {
 
 /* Диаграммы Mermaid */
 .mermaid-wrapper {
+  --mermaid-fontFamily: var(--sl-font);
+  --mermaid-fontSize: 13px;
+  --mermaid-mainBkg: color-mix(in srgb, var(--sl-color-accent) 7%, var(--wiki-surface-elevated));
+  --mermaid-nodeBorder: color-mix(in srgb, var(--sl-color-accent-high) 42%, var(--sl-color-hairline));
+  --mermaid-nodeTextColor: var(--sl-color-white);
+  --mermaid-primaryTextColor: var(--sl-color-white);
+  --mermaid-textColor: var(--sl-color-gray-1);
+  --mermaid-lineColor: color-mix(in srgb, var(--sl-color-accent-high) 75%, var(--sl-color-gray-3));
+  --mermaid-signalColor: var(--mermaid-lineColor);
+  --mermaid-actorLineColor: var(--sl-color-gray-4);
+  --mermaid-noteBkgColor: var(--wiki-surface-elevated);
+  --mermaid-noteBorderColor: var(--sl-color-gray-4);
+  --mermaid-noteTextColor: var(--sl-color-gray-1);
+  --mermaid-strokeWidth: 1.5px;
+  --mermaid-dropShadow: none;
+
   margin-block: 1.6rem;
-  padding: 1.15rem;
+  padding: clamp(0.75rem, 3vw, 1.5rem) 1rem;
   border: 1px solid var(--sl-color-hairline);
   border-radius: 14px;
   background-color: var(--wiki-surface-subtle);
+  background-image: radial-gradient(color-mix(in srgb, var(--sl-color-gray-3) 18%, transparent) 0.8px, transparent 1px);
+  background-size: 16px 16px;
+  background-position: center;
   overflow-x: auto;
+  scrollbar-width: thin;
 }
 
 .mermaid-wrapper pre.mermaid {
@@ -562,8 +658,140 @@ starlight-toc a[aria-current='true'] {
   padding: 0;
   border: 0;
   background: transparent;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+pre.mermaid svg.mermaid {
+  cursor: zoom-in;
+}
+
+.diagram-expand,
+.diagram-controls button {
   display: flex;
+  align-items: center;
   justify-content: center;
+  gap: 0.45rem;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 0.65rem;
+  color: var(--sl-color-gray-1);
+  background: var(--wiki-surface-elevated);
+  font: 600 0.85rem/1.2 var(--sl-font);
+  padding: 0.55rem 0.8rem;
+  cursor: pointer;
+}
+
+.diagram-expand {
+  margin: 0.75rem 0 0 auto;
+}
+
+.diagram-expand:hover,
+.diagram-controls button:enabled:hover {
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-accent-high);
+}
+
+html:has(.diagram-viewer[open]) {
+  overflow: hidden;
+}
+
+.diagram-viewer[open] {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: var(--sl-color-bg);
+  color: var(--sl-color-white);
+}
+
+.diagram-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: max(0.65rem, env(safe-area-inset-top)) clamp(0.5rem, 2vw, 1.5rem) 0.65rem;
+  border-bottom: 1px solid var(--sl-color-hairline);
+}
+
+.diagram-controls button {
+  min-width: 2.75rem;
+  height: 2.75rem;
+}
+
+.diagram-controls button[aria-label] {
+  font-size: 1.4rem;
+  padding: 0;
+}
+
+.diagram-controls button:last-child {
+  margin-left: auto;
+}
+
+.diagram-controls button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.diagram-controls output {
+  min-width: 3.6rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.9rem;
+}
+
+.diagram-viewport {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  margin: 0;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  overscroll-behavior: contain;
+}
+
+.diagram-viewport:active {
+  cursor: grabbing;
+}
+
+.diagram-viewport svg.mermaid {
+  flex: none;
+  margin-block: auto;
+}
+
+@media print {
+  .diagram-expand { display: none; }
+}
+
+.mermaid-wrapper svg.mermaid {
+  display: block;
+  margin-inline: auto;
+}
+
+.mermaid-wrapper .node > rect:not([rx]),
+.mermaid-wrapper rect.actor {
+  rx: 10px;
+  ry: 10px;
+  stroke-width: 1px;
+}
+
+.mermaid-wrapper rect.note {
+  rx: 6px;
+  ry: 6px;
+}
+
+.mermaid-wrapper .node > text {
+  font-weight: 500;
 }
 
 /* Спойлеры <details> для доказательств и решений (типографика учебника) */
@@ -744,12 +972,6 @@ starlight-toc a[aria-current='true'] {
 .doc-status-badge--verified {
   background: var(--sl-color-accent-low);
   color: var(--sl-color-accent-high);
-}
-
-.doc-status-badge--draft {
-  background: var(--wiki-surface-subtle);
-  color: var(--sl-color-gray-2);
-  border: 1px solid var(--sl-color-hairline);
 }
 
 .doc-meta-links {
@@ -1316,13 +1538,57 @@ starlight-toc a[aria-current='true'] {
   }
 }
 
-@media (max-width: 720px) {
-  .doc-meta-links {
-    margin-left: 0;
+@media (width < 50rem) {
+  mobile-starlight-toc details:has(a[href="#_top"][aria-current="true"]) .display-current {
+    display: none;
+  }
+
+  .main-pane main .content-panel:first-child:has(.doc-meta) {
+    padding-block: 1rem;
+  }
+
+  .content-panel:has(.doc-meta) #_top {
+    margin-top: 0;
+    font-size: clamp(1.45rem, 1.15rem + 1.35vw, 1.85rem);
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  .doc-meta {
+    position: relative;
+    margin-top: 0.75rem;
+    padding-top: 0;
+    border-top: 0;
+    gap: 0.5rem;
+  }
+
+  .wiki-ver-root {
+    position: static;
   }
 
   .wiki-ver-panel {
-    left: 0;
-    right: auto;
+    width: min(25rem, 100%);
   }
+}
+
+@media (max-width: 30rem) {
+  .doc-meta-links {
+    margin-left: 0;
+  }
+}
+
+/* Формулы в оглавлении сохраняют структуру KaTeX и цвет активного раздела. */
+:is(starlight-toc, mobile-starlight-toc) .katex {
+  display: inline-block;
+  max-width: 100%;
+  font-size: 1.08em;
+  overflow-wrap: normal;
+  word-break: normal;
+  vertical-align: middle;
+}
+
+:is(starlight-toc, mobile-starlight-toc) a > span {
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
 }

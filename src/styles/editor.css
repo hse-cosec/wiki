@@ -12,11 +12,11 @@
   display: flex;
   flex-direction: column;
   height: calc(100dvh - var(--sl-nav-height, 3.75rem) - 2rem);
-  min-height: 600px;
   border: 1px solid var(--sl-color-hairline);
   border-radius: 12px;
   background: var(--sl-color-bg);
-  overflow: hidden;
+  overflow: auto;
+  overscroll-behavior: contain;
   box-shadow: var(--wiki-card-shadow);
 }
 
@@ -469,7 +469,8 @@
    -------------------------------------------------------------------------- */
 .ed-workspace {
   flex: 1;
-  min-height: 0;
+  min-height: 10rem;
+  grid-template-rows: minmax(0, 1fr);
   display: grid;
   grid-template-columns: 1fr 1fr;
   background: var(--sl-color-bg);
@@ -592,6 +593,9 @@
 
 .ed-inline-title {
   width: 100%;
+  field-sizing: content;
+  resize: none;
+  overflow-wrap: anywhere;
   border: 0;
   background: transparent;
   color: var(--sl-color-white);
@@ -695,9 +699,10 @@
 
 /* Текстовая область Markdown */
 .ed-textarea {
-  flex: 1;
+  flex: 1 0 auto;
+  field-sizing: content;
   width: 100%;
-  min-height: 320px;
+  min-height: 8rem;
   border: 0;
   resize: none;
   padding: 0.25rem 0 2rem;
@@ -734,7 +739,30 @@
 .ed-preview > h1:first-child {
   margin-top: 0;
   margin-bottom: 1rem;
-  font-size: clamp(1.45rem, 1.2rem + 0.8vw, 1.9rem);
+  font-size: clamp(1.35rem, 1.15rem + 0.7vw, 1.75rem);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.ed-preview :is(h2, h3, h4) {
+  line-height: var(--sl-line-height-headings);
+  color: var(--sl-color-white);
+}
+
+.ed-preview hr {
+  border: none;
+  border-top: 1px solid var(--sl-color-hairline);
+  margin-block: 1.5rem;
+}
+
+.ed-preview hr + h2 {
+  padding-top: 0;
+  border-top: none;
+}
+
+.ed-preview, .ed-doc-body {
+  overflow-anchor: none;
+  overscroll-behavior: contain;
 }
 
 /* --------------------------------------------------------------------------
@@ -798,14 +826,17 @@
    Адаптивность для узких экранов
    -------------------------------------------------------------------------- */
 @media (max-width: 900px) {
-  .ed-window {
-    height: auto;
-    min-height: 75vh;
-  }
-
   .ed-workspace {
     grid-template-columns: 1fr;
-    min-height: 460px;
+  }
+
+  .ed-topbar-left, .ed-topbar-right, .ed-footer-actions {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+
+  .ed-footer-actions .ed-btn {
+    white-space: normal;
   }
 
   .ed-pane--edit {

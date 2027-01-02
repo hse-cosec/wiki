@@ -133,14 +133,14 @@ const editorConfig = {
 
           <div class="ed-doc-body">
             <!-- Встроенный заголовок документа как в Obsidian -->
-            <input
+            <textarea
               id="fm-title"
               class="ed-inline-title"
-              type="text"
+              rows="1"
               placeholder="Название конспекта…"
               aria-label="Заголовок (title)"
               required
-            />
+            ></textarea>
 
             <!-- Сворачиваемая панель свойств (Obsidian Properties) -->
             <div class="ed-props">
@@ -270,8 +270,13 @@ const editorConfig = {
 </StarlightPage>
 
 <style is:global>
-  :has(.ed-page-override) {
+  main:has(.ed-page-override) {
     --sl-content-width: 96rem;
+    --sl-main-pad: 0;
+  }
+
+  .sl-container:has(.ed-page-override) > footer {
+    display: none;
   }
 
   .main-pane:has(.ed-page-override) .content-panel:first-child {

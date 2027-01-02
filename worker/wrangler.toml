@@ -10,3 +10,11 @@ GITHUB_BRANCH = "main"
 # "direct" — статья обновляется сразу в main (все прошлые версии остаются в истории Git)
 COMMIT_MODE = "direct"
 ALLOWED_ORIGINS = "https://hse-cosec.github.io,http://localhost:4321,http://127.0.0.1:4321"
+
+[[durable_objects.bindings]]
+name = "READING"
+class_name = "ReadingProgress"
+
+[[migrations]]
+tag = "reading-v1"
+new_sqlite_classes = ["ReadingProgress"]

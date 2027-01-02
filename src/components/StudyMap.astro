@@ -1,0 +1,299 @@
+---
+import type { SubjectGroup } from '../lib/kb';
+
+interface Props {
+  groups: SubjectGroup[];
+}
+
+const { groups } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const subjects = new Map(groups.map(group => [group.slug, group]));
+
+// Each step lists the subjects it builds on in the preceding column.
+const routes: { name: string; steps: Record<string, string[]>[] }[] = [
+  {
+    name: 'Безопасность',
+    steps: [
+      { 'programming-languages': [] },
+      { 'programming-methods': ['programming-languages'], assembly: ['programming-languages'] },
+      { 'operating-systems': ['programming-methods', 'assembly'] },
+      { mbks: ['operating-systems'], 'vulnerability-research': ['operating-systems'] },
+      { 'secure-networks': ['mbks', 'vulnerability-research'] },
+    ],
+  },
+  {
+    name: 'Криптография',
+    steps: [
+      { 'number-theory': [], 'discrete-math': [] },
+      { algebra: ['number-theory', 'discrete-math'], 'probability-theory': ['discrete-math'] },
+      { 'information-theory': ['algebra', 'probability-theory'] },
+      { kmzi: ['information-theory'] },
+      { 'asymmetric-crypto': ['kmzi'] },
+    ],
+  },
+  {
+    name: 'Анализ данных',
+    steps: [
+      { 'math-analysis-1': [], 'analytic-geometry': [] },
+      { 'probability-theory': ['math-analysis-1'], 'linear-algebra': ['analytic-geometry'] },
+      { 'math-statistics': ['probability-theory', 'linear-algebra'] },
+      { 'machine-learning': ['math-statistics'] },
+    ],
+  },
+  {
+    name: 'Физика и электроника',
+    steps: [
+      { 'math-analysis-1': [], 'physics-1': [] },
+      { 'math-analysis-2': ['math-analysis-1'], 'physics-2': ['physics-1'] },
+      { 'differential-equations': ['math-analysis-2', 'physics-2'], electronics: ['physics-2'] },
+      { microcontrollers: ['electronics'] },
+    ],
+  },
+  {
+    name: 'Логика и модели',
+    steps: [
+      { 'discrete-math': [] },
+      { 'math-logic': ['discrete-math'], 'programming-methods': ['discrete-math'] },
+      { mbks: ['math-logic', 'programming-methods'] },
+    ],
+  },
+  {
+    name: 'Управление и проекты',
+    steps: [
+      { economics: [], oib: [] },
+      { 'info-security-management': ['economics', 'oib'], english: [] },
+      { 'project-seminar': ['info-security-management', 'english'] },
+    ],
+  },
+];
+
+const count = new Set(routes.flatMap(route => route.steps.flatMap(step => Object.keys(step)))).size;
+---
+
+<section class="hb-section study" aria-labelledby="study-title" hidden>
+  <div class="heading">
+    <h2 class="hb-section-title" id="study-title">Карта прохождения КБ</h2>
+    <div class="score">
+      <progress max={count} value="0" aria-label="Пройденные предметы"></progress>
+      <span aria-live="polite">Пройдено <strong>0</strong> из {count}</span>
+    </div>
+  </div>
+  <p>Выбери направление. Стрелки показывают рекомендуемый порядок изучения.</p>
+  <div class="board">
+    <div class="routes" role="group" aria-label="Направление">
+      {routes.map(({name}, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'}>{name}</button>)}
+    </div>
+    {routes.map(({name, steps}, i) => (
+      <div class="graph" role="group" aria-label={name} hidden={i !== 0}>
+        <svg aria-hidden="true">
+          <defs>
+            <marker id={`tip-${i}`} markerWidth="7" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+              <path d="M1 1L5 4L1 7" fill="none" stroke="currentColor" stroke-width="1.5" />
+            </marker>
+          </defs>
+        </svg>
+        {steps.map(step => (
+          <div class="stage">
+            {Object.entries(step).map(([slug, prev]) => {
+              const subject = subjects.get(slug);
+              if (!subject) throw new Error(`Не найден предмет на карте КБ: ${slug}`);
+              const title = subject.title.replace(/ \([^()]+\)$/, '');
+              return (
+                <div class="subject" data-slug={slug} data-prev={prev.join(' ')}>
+                  <a href={`${base}/subjects/${slug}/`}>
+                    <small>{subject.course} курс</small>
+                    {title}
+                  </a>
+                  <span class="subject-count" data-count={slug}></span>
+                </div>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+    ))}
+    <div class="hint">На карточках видно, сколько лекций прочитано. Отметить лекцию можно в её начале или конце.</div>
+  </div>
+</section>
+
+<script>
+  const map = document.querySelector<HTMLElement>('.study')!;
+  const tabs = [...map.querySelectorAll('.routes button')];
+  const graphs = [...map.querySelectorAll<HTMLElement>('.graph')];
+  let active = 0;
+  try {
+    const last = sessionStorage.getItem('wiki.study.route');
+    active = Math.max(0, graphs.findIndex(g => g.ariaLabel === last));
+  } catch { /* Карта доступна и без хранилища. */ }
+
+  function draw() {
+    const graph = graphs[active]!;
+    const svg = graph.querySelector('svg')!;
+    const vertical = getComputedStyle(graph).flexDirection === 'column';
+    svg.querySelectorAll(':scope > path').forEach(path => path.remove());
+    const nodes = [...graph.querySelectorAll<HTMLElement>('.subject')];
+    for (const target of nodes) {
+      for (const id of target.dataset.prev!.split(' ').filter(Boolean)) {
+        const source = nodes.find(node => node.dataset.slug === id)!;
+        const x = source.offsetLeft + source.offsetWidth * (vertical ? 0.5 : 1);
+        const y = source.offsetTop + source.offsetHeight * (vertical ? 1 : 0.5);
+        const endX = target.offsetLeft + (vertical ? target.offsetWidth / 2 : -2);
+        const endY = target.offsetTop + (vertical ? -2 : target.offsetHeight / 2);
+        const midX = (x + endX) / 2;
+        const midY = (y + endY) / 2;
+        const curve = vertical ? `${x} ${midY} ${endX} ${midY}` : `${midX} ${y} ${midX} ${endY}`;
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', `M${x} ${y} C${curve} ${endX} ${endY}`);
+        path.setAttribute('marker-end', `url(#tip-${active})`);
+        svg.append(path);
+      }
+    }
+  }
+
+  function select(index: number) {
+    active = index;
+    tabs.forEach((tab, i) => {
+      tab.setAttribute('aria-pressed', String(index === i));
+      graphs[i]!.hidden = index !== i;
+    });
+    draw();
+  }
+
+  tabs.forEach((tab, i) => tab.addEventListener('click', () => {
+    select(i);
+    try {
+      sessionStorage.setItem('wiki.study.route', graphs[i]!.ariaLabel!);
+    } catch { /* Выбор работает и без хранилища. */ }
+  }));
+  map.hidden = false;
+  select(active);
+  const observer = new ResizeObserver(draw);
+  graphs.forEach(graph => observer.observe(graph));
+</script>
+
+<style>
+  .study {
+    container-type: inline-size;
+    margin-top: 0.75rem;
+  }
+  .study [hidden], .study[hidden] { display: none; }
+  .heading, .score, .routes, .graph, .stage { display: flex; }
+  .heading, .score { align-items: center; gap: 0.8rem; }
+  .heading { flex-wrap: wrap; justify-content: space-between; }
+  .score, .hint, .study p { color: var(--sl-color-gray-2); }
+  .score { font-size: 0.84rem; font-variant-numeric: tabular-nums; }
+  .score strong { color: var(--sl-color-accent-high); }
+  progress {
+    width: 7rem;
+    height: 6px;
+    accent-color: var(--sl-color-accent);
+    border: 0;
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--sl-color-gray-5);
+  }
+  progress::-webkit-progress-bar { background: var(--sl-color-gray-5); }
+  progress::-webkit-progress-value { background: var(--sl-color-accent); }
+  .study p { font-size: 0.94rem; margin: 0.45rem 0 1.1rem; }
+  .board {
+    background: var(--wiki-surface-subtle);
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 1.25rem;
+    overflow: hidden;
+  }
+  .routes {
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.7rem;
+    border-bottom: 1px solid var(--sl-color-hairline);
+  }
+  .routes button {
+    background: transparent;
+    border: 0;
+    border-radius: 0.65rem;
+    padding: 0.5rem 0.7rem;
+    font: 600 0.84rem/1.35 var(--sl-font);
+    color: var(--sl-color-gray-2);
+    cursor: pointer;
+  }
+  .routes button:hover { color: var(--sl-color-white); }
+  .routes button[aria-pressed='true'] {
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-accent-high);
+  }
+  .graph {
+    position: relative;
+    align-items: center;
+    justify-content: space-evenly;
+    gap: 4cqw;
+    padding: 1.7rem 2cqw;
+    background-image: radial-gradient(color-mix(in srgb, var(--sl-color-gray-3) 18%, transparent) 0.8px, transparent 1px);
+    background-size: 16px 16px;
+  }
+  .graph svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    color: color-mix(in srgb, var(--sl-color-accent-high) 75%, var(--sl-color-gray-3));
+    pointer-events: none;
+  }
+  .graph svg > :global(path) { fill: none; stroke: currentColor; stroke-width: 1.5; }
+  .stage { flex: 1; min-width: 0; max-width: 15rem; flex-direction: column; gap: 1rem; }
+  .subject {
+    display: grid;
+    background: var(--wiki-surface-elevated);
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.88rem;
+    box-shadow: var(--wiki-card-shadow);
+    overflow-wrap: anywhere;
+  }
+  .subject:has([data-complete]) {
+    background: var(--sl-color-accent-low);
+    border-color: color-mix(in srgb, var(--sl-color-accent-high) 40%, transparent);
+  }
+  .subject:hover, .subject:focus-within { border-color: var(--sl-color-accent-high); }
+  .study .subject a {
+    grid-area: 1/1;
+    color: var(--sl-color-white);
+    padding: 0.85rem;
+    font-size: 0.9rem;
+    line-height: 1.35;
+    font-weight: 600;
+    text-decoration: none;
+    border: none;
+    border-radius: inherit;
+    text-wrap: balance;
+    hyphens: auto;
+  }
+  small {
+    display: block;
+    margin-bottom: 0.55rem;
+    color: var(--sl-color-gray-2);
+    font-size: 0.72rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .subject-count {
+    grid-area: 1/1;
+    place-self: start end;
+    pointer-events: none;
+    margin: 0.72rem;
+    color: var(--sl-color-accent-high);
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+  .hint { padding: 0.8rem 1.25rem; border-top: 1px solid var(--sl-color-hairline); font-size: 0.8rem; }
+  @container (width < 64rem) {
+    .graph { flex-direction: column; gap: 2rem; padding: 1rem; }
+    .stage { flex-direction: row; width: 100%; max-width: 36rem; justify-content: center; gap: 0.65rem; }
+    .subject { flex: 1; max-width: 17.7rem; min-width: 0; }
+    .study .subject a { padding: 0.72rem; font-size: 0.86rem; }
+    .subject-count { margin: 0.6rem; }
+  }
+  @container (width < 30rem) {
+    .routes { padding: 0.5rem; }
+    .routes button { font-size: 0.76rem; padding: 0.45rem; }
+    .graph { padding-inline: 0.55rem; }
+  }
+</style>
